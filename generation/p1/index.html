@@ -225,7 +225,7 @@
 <section class="page" id="p-done">
   <h2>Thank you!</h2>
   <p>Your response has been recorded.</p>
-  <p id="done-link" hidden>You will be returned to CloudResearch Connect in a few seconds. If nothing happens, click the button below.</p>
+  <p id="done-link" hidden>Returning you to CloudResearch Connect. If nothing happens, click the button below.</p>
   <p><a id="done-a" class="next-link" href="#" hidden>Complete the study &gt;&gt;</a></p>
 </section>
 
@@ -236,11 +236,11 @@
 // Your Apps Script web app link (Deploy > Manage deployments), ending in /exec
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyda1UGsl-5xSCSy8A-I2NCb86tlxbCEQZOKeWxEUfqZLlQo6gVMrh9Gp73BcUiWkZpyg/exec';
 const CONTACT_EMAIL = 'zhiying.ren@duke.edu';
-const COMPLETION_URL = 'PASTE_YOUR_CONNECT_COMPLETION_URL_HERE';
+const COMPLETION_URL = 'https://connect.cloudresearch.com/participant/project/69DCACF088/complete';
 const STUDY = 'advice_goal_v1';  // saved with every response
 const PAY = '$4';             // shown on the consent page
 const MINUTES = '10';             // shown on the consent page
-const PREVIEW = true;            // true = preview, nothing is saved. Set to false before launch.
+const PREVIEW = false;           // true = preview, nothing is saved. Set to false before launch.
 /* ================================================================ */
 </script>
 <script>
@@ -407,11 +407,16 @@ const PREVIEW = true;            // true = preview, nothing is saved. Set to fal
       user_agent: navigator.userAgent,
       url_params: JSON.stringify(params)
     });
-    if (PREVIEW) {
-      $('p-done').querySelector('p').textContent = 'Preview finished. Nothing was saved.';
+    const finish = auto => {
+      if (/^https:\/\//.test(COMPLETION_URL)) {
+        const a = $('done-a');
+        a.href = COMPLETION_URL; a.hidden = false;
+        $('done-link').hidden = false;
+        if (auto) location.href = COMPLETION_URL;   // send them straight back to Connect
+      }
       show('p-done');
-      return;
-    }
+    };
+    if (PREVIEW) { finish(true); return; }
     btn.disabled = true; btn.textContent = 'SAVING…'; err.classList.remove('on');
     const fail = () => {
       btn.disabled = false; btn.textContent = 'SUBMIT';
@@ -423,13 +428,7 @@ const PREVIEW = true;            // true = preview, nothing is saved. Set to fal
       .then(r => r.json())
       .then(d => {
         if (!d || !d.ok) throw new Error((d && d.error) || 'save failed');
-        if (/^https:\/\//.test(COMPLETION_URL)) {
-          const a = $('done-a');
-          a.href = COMPLETION_URL; a.hidden = false;
-          $('done-link').hidden = false;
-          setTimeout(() => { location.href = COMPLETION_URL; }, 3000);
-        }
-        show('p-done');
+        finish(true);
       })
       .catch(fail);
   });
