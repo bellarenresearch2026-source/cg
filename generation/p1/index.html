@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advice request study preview</title>
+<meta name="claude:search" content="A multi-page online research survey in which participants write a request for advice about a real situation in their lives, state what they want from the conversation, rewrite the request, and reflect on the rewrite. It looks like a plain university survey with a navy header, one column of questions, rating scales and text boxes.">
+<meta name="robots" content="noindex">
+<style>
+  /* VOICE: plain academic survey, matching the lab's earlier negotiation survey
+     IDEA: a Qualtrics-style questionnaire, one page at a time
+     PICTURE: the form itself
+     COLOUR and TYPE: navy header #012169, white page, system sans
+     LAYOUT: one centred 760px column, Next button bottom right */
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #f4f5f7; color: #1d1d1f; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: #012169; color: #fff; text-align: center; padding: 18px 16px; }
+  header .t1 { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  header .t2 { font-size: 15px; letter-spacing: .02em; opacity: .9; }
+  main { max-width: 760px; margin: 0 auto; background: #fff; min-height: calc(100vh - 80px); padding: 32px clamp(16px, 5vw, 48px) 48px; }
+  h2 { font-size: 22px; margin: 0 0 16px; }
+  h3 { font-size: 17px; margin: 22px 0 4px; }
+  p { margin: 0 0 12px; }
+  .page { display: none; }
+  .page.on { display: block; }
+  .nav { display: flex; justify-content: flex-end; margin-top: 32px; }
+  button.next { font-family: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 0 28px; border: 0; border-radius: 4px; background: #012169; color: #fff; cursor: pointer; }
+  button.next:disabled { opacity: .5; cursor: default; }
+  a.next-link { display: inline-flex; align-items: center; min-height: 46px; padding: 0 28px; border-radius: 4px; background: #012169; color: #fff; font-weight: 600; text-decoration: none; }
+  a.next-link[hidden], button.next[hidden] { display: none; }
+  button.next:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #4a90e2; outline-offset: 2px; }
+  .err { color: #b00020; font-size: 15px; margin-top: 12px; display: none; }
+  .err.on { display: block; }
+  .noai { font-weight: 700; margin-top: 18px; }
+
+  .block { margin-top: 28px; padding-top: 22px; border-top: 1px solid #e3e5e8; }
+  .scale { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+  .scale th { font-size: 13px; font-weight: 500; color: #555; padding: 6px 2px; text-align: center; vertical-align: bottom; }
+  .scale th.item, .scale td.item { width: 40%; text-align: left; }
+  .scale td { padding: 10px 2px; text-align: center; border-top: 1px solid #eef0f2; }
+  .scale td.item { font-size: 16px; padding-right: 12px; }
+  .scale input { width: 22px; height: 22px; cursor: pointer; }
+  .scale tr.missing td { background: #fff4f4; }
+  .choices label { display: block; padding: 6px 0; cursor: pointer; }
+  .choices input { width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
+  .choices.missing { background: #fff4f4; }
+  input[type=number], input[type=text], textarea { font: inherit; font-size: 16px; width: 100%; max-width: 420px; padding: 10px; border: 1px solid #c8ccd1; border-radius: 4px; }
+  input[type=text].wide { max-width: 100%; }
+  textarea { max-width: 100%; min-height: 150px; }
+  textarea.short { min-height: 90px; }
+  .count { font-size: 14px; color: #6e6e73; margin-top: 4px; }
+  .count.low { color: #b00020; }
+  .field { margin-bottom: 22px; }
+  .field > .q { display: block; font-weight: 600; margin-bottom: 6px; }
+
+  .ex { width: 100%; border-collapse: collapse; margin: 6px 0 18px; font-size: 15px; }
+  .ex th { text-align: left; font-size: 13px; color: #555; font-weight: 600; padding: 6px 10px; border-bottom: 2px solid #e3e5e8; }
+  .ex td { padding: 10px; vertical-align: top; border-bottom: 1px solid #eef0f2; }
+  .ex td:first-child { color: #6e6e73; width: 38%; }
+  ul.tips { margin: 0 0 16px; padding-left: 22px; }
+  .quote { background: #f4f5f7; border-left: 4px solid #012169; padding: 12px 16px; margin: 6px 0 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .label { font-size: 14px; font-weight: 600; color: #555; margin: 0; }
+  .check label { display: block; padding: 5px 0; cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
+
+  .legend { display: none; font-size: 14px; color: #555; }
+  @media (max-width: 600px) {
+    .legend { display: block; }
+    .scale thead { display: none; }
+    .scale, .scale tbody, .scale tr { display: block; width: 100%; }
+    .scale tr { padding: 12px 0; border-top: 1px solid #eef0f2; }
+    .scale td { border: 0; padding: 2px 0; }
+    .scale td.item { display: block; width: 100%; padding-bottom: 8px; }
+    .scale td.opt { display: inline-block; width: 14.28%; font-size: 12px; color: #555; }
+    .scale td.opt::after { content: attr(data-l); display: block; }
+    .ex thead { display: none; }
+    .ex tr { display: block; padding: 8px 0; border-bottom: 1px solid #eef0f2; }
+    .ex td { display: block; border: 0; padding: 2px 0; width: auto !important; }
+    .ex td::before { content: attr(data-l) ": "; font-weight: 600; color: #555; }
+  }
+  .preview-bar { position: sticky; top: 0; z-index: 5; background: #fff8d6; border-bottom: 1px solid #e8d77a; padding: 10px 16px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<header><div class="t1">Duke University</div></header>
+<main>
+
+<!-- Consent -->
+<section class="page on" id="p-consent">
+  <h2>Consent Form</h2>
+  <h3>Purpose and procedures</h3>
+  <p>We would like to invite you to participate in a study which explores how people ask others for advice. The task given in this study is not difficult, challenging or tiring. In this online study, you will write about a situation in your life and answer some questions about it.</p>
+  <h3>Procedure</h3>
+  <p>You will think of a situation you would like advice on, write a few short responses, and answer some questions. In total, the study will take approximately <span class="minutes"></span> minutes.</p>
+  <h3>Compensation for participation</h3>
+  <p>You will be compensated <span class="pay"></span> for your time.</p>
+  <h3>Potential risks</h3>
+  <p>This procedure has no known risks greater than those of ordinary daily life. You choose what situation to write about, and you do not need to include anything you are not comfortable sharing.</p>
+  <h3>Potential benefits</h3>
+  <p>This study explores an area that has not been previously examined by prior management and psychology research. It has the potential to provide new data to the existing literature and serve as the basis for future research.</p>
+  <h3>Confidentiality</h3>
+  <p>All data collected will remain completely anonymous. No identifying information will be recorded or shared. Please do not include names or other identifying details in your written responses. Any information obtained in this study will remain strictly confidential and will be used for research purposes only.</p>
+  <h3>Participation and withdrawal</h3>
+  <p>Your participation is totally voluntary. This means that you may withdraw from the study at any time you wish to do so without any negative consequence.</p>
+  <h3>Questions and concerns</h3>
+  <p>Please direct your questions to Bella Ren at <span id="contact"></span></p>
+  <h3>Declaration</h3>
+  <p>I fully understand the contents of this consent form and agree to participate in this study. I also agree not to disclose the details of the study to other parties.</p>
+  <div class="nav"><button class="next" data-go="p-req1">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 1: request -->
+<section class="page" id="p-req1">
+  <h2>Your request for advice</h2>
+  <p>Think of something in your life right now that you'd genuinely like advice on. It could be a decision, a problem, or something you're unsure how to handle. Pick something real and current, not hypothetical. Choose <strong>one specific situation</strong>, not a whole area of your life.</p>
+  <p>Now write out your request the way you would if you were asking someone for advice about this situation. Write it exactly as you would phrase it, in your own words, as if you were really sending it.</p>
+  <p>A good request lets someone give you a useful answer without asking you follow-up questions. Try to include:</p>
+  <ul class="tips">
+    <li><strong>The details:</strong> what is going on, and anything that limits your options (time, money, people involved).</li>
+    <li><strong>The specific question:</strong> the one thing you most want help with.</li>
+  </ul>
+  <div class="field">
+    <label class="q" for="req1">Your request:</label>
+    <textarea id="req1" data-min="25"></textarea>
+    <div class="count" data-for="req1"></div>
+  </div>
+  <p class="noai">Please do not use AI to generate your response.</p>
+  <p class="err" id="r1-err"></p>
+  <div class="nav"><button class="next" id="r1-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 2: conversation goal -->
+<section class="page" id="p-goal">
+  <h2>What you want from the conversation</h2>
+  <p>People can want different things when they ask someone for advice. Think about the situation you just wrote about, and the person you'd most likely ask.</p>
+  <div id="g-a"></div>
+  <div class="block">
+    <div class="field">
+      <div class="q">If you had to choose, what do you want more from this conversation?</div>
+      <div class="choices" id="g-b"></div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="field">
+      <label class="q" for="ideal">In 1 to 2 sentences, describe what a really helpful response from them would look like.</label>
+      <p style="font-size:15px;color:#555"><em>Examples: "I'd want them to tell me which of the two offers they would take and why." / "I'd want them to tell me it's normal to feel this nervous and that I'm handling it okay."</em></p>
+      <textarea id="ideal" class="short" data-min="8"></textarea>
+      <div class="count" data-for="ideal"></div>
+    </div>
+  </div>
+  <p class="noai">Please do not use AI to generate your response.</p>
+  <p class="err" id="g-err"></p>
+  <div class="nav"><button class="next" id="g-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 3: reframe -->
+<section class="page" id="p-req2">
+  <h2>Rewrite your request</h2>
+  <p class="label">Here is the request you wrote earlier:</p>
+  <div class="quote" id="show-req1"></div>
+  <div id="goal-show">
+    <p class="label">And here is what you said a really helpful response would look like:</p>
+    <div class="quote" id="show-ideal"></div>
+    <p>Now rewrite your request so that the person you ask would know exactly what you want from them. Write it exactly as you would send it.</p>
+    <ul class="tips">
+      <li><strong>If you mainly want help figuring out what to do:</strong> end with a specific question that someone could answer with a concrete recommendation.</li>
+      <li><strong>If you mainly want help feeling better:</strong> say so directly.</li>
+      <li><strong>If you want both:</strong> say which comes first, or ask for each.</li>
+    </ul>
+  </div>
+  <div class="field">
+    <label class="q" for="req2">Your revised request:</label>
+    <textarea id="req2" data-min="25"></textarea>
+    <div class="count" data-for="req2"></div>
+  </div>
+  <div class="field check" id="selfcheck">
+    <div class="q">Before you continue, check your request:</div>
+    <label><input type="checkbox" value="check_one_situation">It describes one specific situation, not a whole area of my life.</label>
+    <label><input type="checkbox" value="check_details">It includes the details someone would need to answer it.</label>
+    <label><input type="checkbox" value="check_clear_want">It says clearly what I want from them.</label>
+  </div>
+  <p class="noai">Please do not use AI to generate your response.</p>
+  <p class="err" id="r2-err"></p>
+  <div class="nav"><button class="next" id="r2-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 4: reflection on the rewrite -->
+<section class="page" id="p-insight">
+  <h2>Reflecting on your rewrite</h2>
+  <p>Think about the two versions of your request you wrote.</p>
+  <div id="in-a"></div>
+  <p class="err" id="in-err">Please answer every question before continuing.</p>
+  <div class="nav"><button class="next" id="in-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Exit questions -->
+<section class="page" id="p-exit">
+  <h2>Exit Questions</h2>
+  <div class="field" id="cid-field">
+    <label class="q" for="cid">Please enter your Connect ID:</label>
+    <input type="text" id="cid" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="field">
+    <div class="q">What gender do you identify as?</div>
+    <div class="choices">
+      <label><input type="radio" name="gender" value="Woman">Woman</label>
+      <label><input type="radio" name="gender" value="Man">Man</label>
+      <label><input type="radio" name="gender" value="Non-binary">Non-binary</label>
+      <label><input type="radio" name="gender" value="Not listed">Not listed</label>
+    </div>
+  </div>
+  <div class="field">
+    <label class="q" for="age">Please enter your age:</label>
+    <input type="number" id="age" min="18" max="120" inputmode="numeric">
+  </div>
+  <div class="field">
+    <label class="q" for="comments">Please add any additional comments below:</label>
+    <textarea id="comments" class="short"></textarea>
+  </div>
+  <p class="err" id="x-err"></p>
+  <div class="nav"><button class="next" id="submit">SUBMIT</button></div>
+</section>
+
+<!-- Done -->
+<section class="page" id="p-done">
+  <h2>Thank you!</h2>
+  <p>Your response has been recorded.</p>
+  <p id="done-link" hidden>You will be returned to CloudResearch Connect in a few seconds. If nothing happens, click the button below.</p>
+  <p><a id="done-a" class="next-link" href="#" hidden>Complete the study &gt;&gt;</a></p>
+</section>
+
+</main>
+
+<script>
+/* ===================== SETTINGS: edit these ===================== */
+// Your Apps Script web app link (Deploy > Manage deployments), ending in /exec
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyda1UGsl-5xSCSy8A-I2NCb86tlxbCEQZOKeWxEUfqZLlQo6gVMrh9Gp73BcUiWkZpyg/exec';
+const CONTACT_EMAIL = 'zhiying.ren@duke.edu';
+const COMPLETION_URL = 'PASTE_YOUR_CONNECT_COMPLETION_URL_HERE';
+const STUDY = 'advice_goal_v1';  // saved with every response
+const PAY = '$4';             // shown on the consent page
+const MINUTES = '10';             // shown on the consent page
+const PREVIEW = true;            // true = preview, nothing is saved. Set to false before launch.
+/* ================================================================ */
+</script>
+<script>
+{
+  const SCALE = ['1 = Not at all', '2', '3', '4 = Moderately', '5', '6', '7 = Very much'];
+  const GOAL_ITEMS = [
+    ['goal_informational', 'Help figuring out what to do. For example: information, options to consider, or a recommendation for a specific action.'],
+    ['goal_relational', 'Help feeling better about the situation. For example: listening, showing they understand, reassurance, or encouragement.']
+  ];
+  const AGREE = ['1 = Strongly disagree', '2', '3', '4 = Neither agree nor disagree', '5', '6', '7 = Strongly agree'];
+  const INSIGHT_ITEMS = [
+    ['insight_realize_want', 'Rewriting my request helped me realize what I actually want from the conversation.'],
+    ['insight_clearer_help', 'I have a clearer sense now of what kind of help I am looking for than when I started.'],
+    ['insight_put_into_words', 'I noticed things I wanted from the conversation that I had not put into words before.'],
+    ['insight_unsure_before', 'Before rewriting, I was not fully sure what I was asking for.']
+  ];
+  const CHOICE = [['informational', 'Mostly help figuring out what to do'], ['relational', 'Mostly help feeling better about it'], ['both', 'Both equally']];
+
+  const params = Object.fromEntries(new URLSearchParams(location.search));
+  const urlId = String(params.participantId || params.PROLIFIC_PID || params.workerId || '').trim();
+  if (urlId) document.getElementById('cid').value = urlId;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const words = s => (String(s).trim().match(/\S+/g) || []).length;
+
+  document.querySelectorAll('.pay').forEach(el => { el.textContent = PAY; });
+  document.querySelectorAll('.minutes').forEach(el => { el.textContent = MINUTES; });
+  $('contact').textContent = CONTACT_EMAIL;
+
+  const t = { start: Date.now() }, pageTimes = {};
+  const answers = {};
+  const pastes = {};
+  let curPage = 'p-consent', pageStart = Date.now();
+
+  // Item and option order on the goal pages is randomized per participant and saved.
+  const goalOrder = shuffle(GOAL_ITEMS), choiceOrder = shuffle(CHOICE);
+  answers.goal_item_order = goalOrder.map(x => x[0]).join('|');
+  answers.goal_choice_order = choiceOrder.map(x => x[0]).join('|');
+
+  if (PREVIEW) {
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.innerHTML = '<strong>Preview, nothing is saved.</strong> Set PREVIEW = false before launch.';
+    document.body.prepend(bar);
+  }
+
+  const blockHtml = (items, scale, intro) =>
+    '<div class="block">' + (intro ? '<p>' + intro + '</p>' : '') +
+    '<p class="legend">' + scale.filter(s => s.includes('=')).join(' · ') + '</p>' +
+    '<table class="scale"><thead><tr><th class="item"></th>' + scale.map(s => '<th>' + s + '</th>').join('') + '</tr></thead><tbody>' +
+    items.map(([id, text]) => '<tr data-q="' + id + '"><td class="item">' + esc(text) + '</td>' +
+      scale.map((s, i) => '<td class="opt" data-l="' + (i + 1) + '"><input type="radio" name="' + id + '" value="' + (i + 1) + '" aria-label="' + esc(text) + ': ' + s + '"></td>').join('') +
+      '</tr>').join('') + '</tbody></table></div>';
+  const choiceHtml = name => choiceOrder.map(([v, l]) => '<label><input type="radio" name="' + name + '" value="' + v + '">' + esc(l) + '</label>').join('');
+
+  const GOAL_INTRO = 'How much do you want each of the following from that person?';
+  $('g-a').innerHTML = blockHtml(goalOrder, SCALE, GOAL_INTRO);
+  $('g-b').innerHTML = choiceHtml('goal_choice');
+  $('in-a').innerHTML = blockHtml(INSIGHT_ITEMS, AGREE, 'How much do you agree with each statement?');
+
+  // Live word counters and paste counts on every text box with a minimum
+  document.querySelectorAll('textarea[data-min]').forEach(ta => {
+    const out = document.querySelector('.count[data-for="' + ta.id + '"]');
+    const min = Number(ta.dataset.min);
+    const upd = () => { const n = words(ta.value); out.textContent = n + ' words' + (n < min ? ' (please write at least ' + min + ')' : ''); out.classList.toggle('low', n > 0 && n < min); };
+    ta.addEventListener('input', upd); upd();
+    ta.addEventListener('paste', () => { pastes[ta.id] = (pastes[ta.id] || 0) + 1; });
+  });
+
+  document.addEventListener('change', e => {
+    const tr = e.target.closest && e.target.closest('tr.missing');
+    if (tr) tr.classList.remove('missing');
+    const ch = e.target.closest && e.target.closest('.choices.missing');
+    if (ch) ch.classList.remove('missing');
+  });
+
+  function collect(containerId) {
+    let missing = 0;
+    document.querySelectorAll('#' + containerId + ' tr[data-q]').forEach(tr => {
+      const c = tr.querySelector('input:checked');
+      tr.classList.toggle('missing', !c);
+      if (c) answers[tr.dataset.q] = Number(c.value); else missing++;
+    });
+    return missing;
+  }
+  function collectChoice(boxId, name) {
+    const c = document.querySelector('input[name=' + name + ']:checked');
+    $(boxId).classList.toggle('missing', !c);
+    if (c) answers[name] = c.value;
+    return c ? 0 : 1;
+  }
+  function needText(id, min, errId, label) {
+    const n = words($(id).value);
+    if (n < min) { $(errId).textContent = 'Please write at least ' + min + ' words ' + label + ' before continuing.'; $(errId).classList.add('on'); $(id).focus(); return false; }
+    answers[id] = $(id).value.trim(); answers[id + '_words'] = n;
+    return true;
+  }
+
+  function show(id) {
+    pageTimes['sec_' + curPage.slice(2).replace(/-/g, '_')] = Math.round((Date.now() - pageStart) / 1000);
+    curPage = id; pageStart = Date.now();
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
+    window.scrollTo(0, 0);
+    if (id === 'p-req2') {
+      $('show-req1').textContent = answers.req1 || '';
+      $('show-ideal').textContent = answers.ideal || '';
+    }
+  }
+
+  document.querySelectorAll('button[data-go]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.go === 'p-req1') answers.consent = 'agreed';
+    show(b.dataset.go);
+  }));
+
+  $('r1-next').addEventListener('click', () => {
+    $('r1-err').classList.remove('on');
+    if (!needText('req1', 25, 'r1-err', 'in your request')) return;
+    show('p-goal');
+  });
+
+  $('g-next').addEventListener('click', () => {
+    $('g-err').classList.remove('on');
+    const miss = collect('g-a') + collectChoice('g-b', 'goal_choice');
+    if (miss) { $('g-err').textContent = 'Please answer every question before continuing.'; $('g-err').classList.add('on'); return; }
+    if (!needText('ideal', 8, 'g-err', 'about a helpful response')) return;
+    show('p-req2');
+  });
+
+  $('r2-next').addEventListener('click', () => {
+    $('r2-err').classList.remove('on');
+    if (!needText('req2', 25, 'r2-err', 'in your revised request')) return;
+    document.querySelectorAll('#selfcheck input').forEach(cb => { answers[cb.value] = cb.checked ? 1 : 0; });
+    show('p-insight');
+  });
+
+  $('in-next').addEventListener('click', () => {
+    const miss = collect('in-a');
+    $('in-err').classList.toggle('on', miss > 0);
+    if (miss) return;
+    show('p-exit');
+  });
+
+  $('submit').addEventListener('click', () => {
+    const btn = $('submit'), err = $('x-err');
+    const g = document.querySelector('input[name=gender]:checked');
+    if (!PREVIEW && !$('cid').value.trim()) {
+      err.textContent = 'Please enter your Connect ID.'; err.classList.add('on'); $('cid').focus(); return;
+    }
+    show('p-exit');   // records time on the exit page
+    const payload = Object.assign({}, answers, pageTimes, {
+      participant_id: $('cid').value.trim(),
+      url_participant_id: urlId,
+      assignment_id: params.assignmentId || '',
+      project_id: params.projectId || '',
+      study: STUDY,
+      paste_req1: pastes.req1 || 0, paste_ideal: pastes.ideal || 0, paste_req2: pastes.req2 || 0,
+      gender: g ? g.value : '',
+      age: $('age').value,
+      comments: $('comments').value,
+      sec_total: Math.round((Date.now() - t.start) / 1000),
+      started_at: new Date(t.start).toISOString(),
+      user_agent: navigator.userAgent,
+      url_params: JSON.stringify(params)
+    });
+    if (PREVIEW) {
+      $('p-done').querySelector('p').textContent = 'Preview finished. Nothing was saved.';
+      show('p-done');
+      return;
+    }
+    btn.disabled = true; btn.textContent = 'SAVING…'; err.classList.remove('on');
+    const fail = () => {
+      btn.disabled = false; btn.textContent = 'SUBMIT';
+      err.textContent = 'Your response could not be saved. Please check your connection and press Submit again.';
+      err.classList.add('on');
+    };
+    // Sent as text/plain so the browser makes a simple request with no Google sign-in involved.
+    fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(r => r.json())
+      .then(d => {
+        if (!d || !d.ok) throw new Error((d && d.error) || 'save failed');
+        if (/^https:\/\//.test(COMPLETION_URL)) {
+          const a = $('done-a');
+          a.href = COMPLETION_URL; a.hidden = false;
+          $('done-link').hidden = false;
+          setTimeout(() => { location.href = COMPLETION_URL; }, 3000);
+        }
+        show('p-done');
+      })
+      .catch(fail);
+  });
+}
+</script>
+</body>
+</html>
