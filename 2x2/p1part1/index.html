@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advice goals study preview</title>
+<meta name="claude:search" content="A multi-page online research survey that explains two kinds of help people want when asking for advice, checks understanding, then asks participants to recall a situation matching an assigned combination of the two and type one paragraph asking for advice, with pasting turned off. It looks like a plain university survey with a navy header, one column of questions, rating scales and text boxes.">
+<meta name="robots" content="noindex">
+<style>
+  /* VOICE: plain academic survey, matching the lab's earlier negotiation survey
+     IDEA: a Qualtrics-style questionnaire, one page at a time
+     PICTURE: the form itself
+     COLOUR and TYPE: navy header #012169, white page, system sans
+     LAYOUT: one centred 760px column, Next button bottom right */
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #f4f5f7; color: #1d1d1f; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: #012169; color: #fff; text-align: center; padding: 18px 16px; }
+  header .t1 { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  header .t2 { font-size: 15px; letter-spacing: .02em; opacity: .9; }
+  main { max-width: 760px; margin: 0 auto; background: #fff; min-height: calc(100vh - 80px); padding: 32px clamp(16px, 5vw, 48px) 48px; }
+  h2 { font-size: 22px; margin: 0 0 16px; }
+  h3 { font-size: 17px; margin: 22px 0 4px; }
+  p { margin: 0 0 12px; }
+  .page { display: none; }
+  .page.on { display: block; }
+  .nav { display: flex; justify-content: flex-end; margin-top: 32px; }
+  button.next { font-family: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 0 28px; border: 0; border-radius: 4px; background: #012169; color: #fff; cursor: pointer; }
+  button.next:disabled { opacity: .5; cursor: default; }
+  a.next-link { display: inline-flex; align-items: center; min-height: 46px; padding: 0 28px; border-radius: 4px; background: #012169; color: #fff; font-weight: 600; text-decoration: none; }
+  a.next-link[hidden], button.next[hidden] { display: none; }
+  button.next:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #4a90e2; outline-offset: 2px; }
+  .err { color: #b00020; font-size: 15px; margin-top: 12px; display: none; }
+  .err.on { display: block; }
+  .noai { font-weight: 700; margin-top: 18px; }
+
+  .block { margin-top: 28px; padding-top: 22px; border-top: 1px solid #e3e5e8; }
+  .scale { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+  .scale th { font-size: 13px; font-weight: 500; color: #555; padding: 6px 2px; text-align: center; vertical-align: bottom; }
+  .scale th.item, .scale td.item { width: 40%; text-align: left; }
+  .scale td { padding: 10px 2px; text-align: center; border-top: 1px solid #eef0f2; }
+  .scale td.item { font-size: 16px; padding-right: 12px; }
+  .scale input { width: 22px; height: 22px; cursor: pointer; }
+  .scale tr.missing td { background: #fff4f4; }
+  .choices label { display: block; padding: 6px 0; cursor: pointer; }
+  .choices input { width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
+  .choices.missing { background: #fff4f4; }
+  input[type=number], input[type=text], textarea { font: inherit; font-size: 16px; width: 100%; max-width: 420px; padding: 10px; border: 1px solid #c8ccd1; border-radius: 4px; }
+  input[type=text].wide { max-width: 100%; }
+  textarea { max-width: 100%; min-height: 150px; }
+  textarea.short { min-height: 90px; }
+  .count { font-size: 14px; color: #6e6e73; margin-top: 4px; }
+  .count.low { color: #b00020; }
+  .field { margin-bottom: 22px; }
+  .field > .q { display: block; font-weight: 600; margin-bottom: 6px; }
+
+  .ex { width: 100%; border-collapse: collapse; margin: 6px 0 18px; font-size: 15px; }
+  .ex th { text-align: left; font-size: 13px; color: #555; font-weight: 600; padding: 6px 10px; border-bottom: 2px solid #e3e5e8; }
+  .ex td { padding: 10px; vertical-align: top; border-bottom: 1px solid #eef0f2; }
+  .ex td:first-child { color: #6e6e73; width: 38%; }
+  ul.tips { margin: 0 0 16px; padding-left: 22px; }
+  .quote { background: #f4f5f7; border-left: 4px solid #012169; padding: 12px 16px; margin: 6px 0 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .label { font-size: 14px; font-weight: 600; color: #555; margin: 0; }
+  .check label { display: block; padding: 5px 0; cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
+
+  .legend { display: none; font-size: 14px; color: #555; }
+  @media (max-width: 600px) {
+    .legend { display: block; }
+    .scale thead { display: none; }
+    .scale, .scale tbody, .scale tr { display: block; width: 100%; }
+    .scale tr { padding: 12px 0; border-top: 1px solid #eef0f2; }
+    .scale td { border: 0; padding: 2px 0; }
+    .scale td.item { display: block; width: 100%; padding-bottom: 8px; }
+    .scale td.opt { display: inline-block; width: 14.28%; font-size: 12px; color: #555; }
+    .scale td.opt::after { content: attr(data-l); display: block; }
+    .ex thead { display: none; }
+    .ex tr { display: block; padding: 8px 0; border-bottom: 1px solid #eef0f2; }
+    .ex td { display: block; border: 0; padding: 2px 0; width: auto !important; }
+    .ex td::before { content: attr(data-l) ": "; font-weight: 600; color: #555; }
+  }
+  .preview-bar { position: sticky; top: 0; z-index: 5; background: #fff8d6; border-bottom: 1px solid #e8d77a; padding: 10px 16px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; }
+  .goalbox { border: 1px solid #e3e5e8; border-left: 4px solid #012169; border-radius: 4px; padding: 6px 18px 8px; margin: 18px 0; }
+  .goalbox h3 { margin-top: 12px; }
+  .egs { font-size: 15px; color: #444; }
+  table.target { border-collapse: collapse; margin: 8px 0 16px; font-size: 16px; }
+  table.target td { padding: 8px 14px; border: 1px solid #e3e5e8; }
+  table.target td:last-child { font-weight: 700; color: #012169; white-space: nowrap; }
+  .preview-bar a { color: #012169; }
+  .think { background: #f4f5f7; border-radius: 4px; padding: 12px 18px 4px; margin: 0 0 22px; }
+  .aiwarn { border: 2px solid #b00020; border-radius: 4px; padding: 12px 16px; margin-top: 8px; }
+  .aiwarn p { margin-bottom: 10px; }
+  .pledge { display: block; font-weight: 600; cursor: pointer; }
+  .pledge input { width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
+</style>
+</head>
+<body>
+<header><div class="t1">Duke University</div></header>
+<main>
+
+<!-- Consent -->
+<section class="page on" id="p-consent">
+  <h2>Consent Form</h2>
+  <h3>Purpose and procedures</h3>
+  <p>We would like to invite you to participate in a study which explores how people ask others for advice. The task given in this study is not difficult, challenging or tiring. In this online study, you will read a short description, write about a situation in your life, and answer some questions about it.</p>
+  <h3>Procedure</h3>
+  <p>You will read about what people look for when they ask for advice, think of a situation from your own life, write one short paragraph, and answer some questions. In total, the study will take approximately <span class="minutes"></span> minutes.</p>
+  <h3>Compensation for participation</h3>
+  <p>You will be compensated <span class="pay"></span> for your time.</p>
+  <h3>Potential risks</h3>
+  <p>This procedure has no known risks greater than those of ordinary daily life. You choose what situation to write about, and you do not need to include anything you are not comfortable sharing.</p>
+  <h3>Potential benefits</h3>
+  <p>This study explores an area that has not been previously examined by prior management and psychology research. It has the potential to provide new data to the existing literature and serve as the basis for future research.</p>
+  <h3>Confidentiality</h3>
+  <p>All data collected will remain completely anonymous. No identifying information will be recorded or shared. Please do not include names or other identifying details in your written responses. Any information obtained in this study will remain strictly confidential and will be used for research purposes only.</p>
+  <h3>Participation and withdrawal</h3>
+  <p>Your participation is totally voluntary. This means that you may withdraw from the study at any time you wish to do so without any negative consequence.</p>
+  <h3>Questions and concerns</h3>
+  <p>Please direct your questions to Bella Ren at <span id="contact"></span></p>
+  <h3>Declaration</h3>
+  <p>I fully understand the contents of this consent form and agree to participate in this study. I also agree not to disclose the details of the study to other parties.</p>
+  <div class="nav"><button class="next" data-go="p-intro">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 1: the two goals -->
+<section class="page" id="p-intro">
+  <h2>What people look for when they ask for advice</h2>
+  <p>When people ask someone for advice, they are usually looking for two kinds of help. People can want a lot of one, a lot of both, or not much of either. Please read the descriptions of each carefully.</p>
+
+  <div class="goalbox">
+    <h3>1. Informational help: help figuring out what to do</h3>
+    <p>This is when you want the other person to help you <strong>solve the problem or make the decision</strong>. You want them to give you facts or information, point out options you had not thought of, share what they would do, or recommend a specific course of action.</p>
+    <p class="egs">For example, you might want them to say: <em>"Here are the pros and cons of each offer."</em> or <em>"I would call the landlord first, and here is what I would say."</em></p>
+  </div>
+
+  <div class="goalbox">
+    <h3>2. Emotional support: help feeling better</h3>
+    <p>This is when you want the other person to help you <strong>feel better about the situation</strong>. You want them to listen, show that they understand how you feel, tell you your feelings make sense, reassure you, or encourage you.</p>
+    <p class="egs">For example, you might want them to say: <em>"That sounds really stressful. Anyone would feel that way."</em> or <em>"You are handling this better than you think."</em></p>
+  </div>
+
+  <p>These two kinds of help are separate. Sometimes you mostly want one, sometimes you want both, and sometimes you do not need much of either.</p>
+  <div class="nav"><button class="next" data-go="p-check">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 2: comprehension check -->
+<section class="page" id="p-check">
+  <h2>Quick check</h2>
+  <p>Based on the descriptions you just read, which kind of help is each person mainly looking for?</p>
+  <div id="cc-a"></div>
+  <p class="err" id="cc-err">Please answer every question before continuing.</p>
+  <div class="nav"><button class="next" id="cc-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 3: recall and write (condition-specific) -->
+<section class="page" id="p-recall">
+  <h2>Think of a situation</h2>
+  <p id="cond-text"></p>
+  <table class="target">
+    <tr><td>Help figuring out what to do (informational help)</td><td id="t-info"></td></tr>
+    <tr><td>Help feeling better (emotional support)</td><td id="t-emo"></td></tr>
+  </table>
+  <p id="cond-eg" class="egs"></p>
+  <p>Imagine that the person you are asking is <strong>a good friend</strong> of yours. Pick something <strong>real</strong> from your own life, either happening now or in the recent past. Choose <strong>one specific situation</strong>, not a whole area of your life.</p>
+  <div class="think">
+    <p><strong>Before you write, take a moment to think about:</strong></p>
+    <ul class="tips">
+      <li>What is going on in this situation.</li>
+      <li>What you would want from your friend, in terms of the two kinds of help above.</li>
+    </ul>
+  </div>
+  <div class="field">
+    <label class="q" for="request">Now write your request for advice as <strong>one paragraph</strong>, exactly as you would send it to your good friend, in your own words.</label>
+    <textarea id="request" data-min="40" data-nopaste></textarea>
+    <div class="count" data-for="request"></div>
+  </div>
+  <div class="aiwarn">
+    <p><strong>Do not use AI (such as ChatGPT, Claude, or Gemini) to write or edit your response.</strong> We want your own words, typed by you. Pasting is turned off in this box, and responses are checked for AI-generated text. Responses that appear to be written by AI may be rejected.</p>
+    <label class="pledge"><input type="checkbox" id="pledge"> I confirm that I typed this response myself and did not use AI to write it.</label>
+  </div>
+  <p class="err" id="rc-err"></p>
+  <div class="nav"><button class="next" id="rc-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 4: manipulation check -->
+<section class="page" id="p-mc">
+  <h2>About the situation you wrote about</h2>
+  <p class="label">Here is the request you wrote:</p>
+  <div class="quote" id="show-request"></div>
+  <div id="mc-a"></div>
+  <div id="mc-b"></div>
+  <p class="err" id="mc-err">Please answer every question before continuing.</p>
+  <div class="nav"><button class="next" id="mc-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Exit questions -->
+<section class="page" id="p-exit">
+  <h2>Exit Questions</h2>
+  <div class="field" id="cid-field">
+    <label class="q" for="cid">Please enter your Connect ID:</label>
+    <input type="text" id="cid" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="field">
+    <div class="q">What gender do you identify as?</div>
+    <div class="choices">
+      <label><input type="radio" name="gender" value="Woman">Woman</label>
+      <label><input type="radio" name="gender" value="Man">Man</label>
+      <label><input type="radio" name="gender" value="Non-binary">Non-binary</label>
+      <label><input type="radio" name="gender" value="Not listed">Not listed</label>
+    </div>
+  </div>
+  <div class="field">
+    <label class="q" for="age">Please enter your age:</label>
+    <input type="number" id="age" min="18" max="120" inputmode="numeric">
+  </div>
+  <div class="field">
+    <label class="q" for="comments">Please add any additional comments below:</label>
+    <textarea id="comments" class="short"></textarea>
+  </div>
+  <p class="err" id="x-err"></p>
+  <div class="nav"><button class="next" id="submit">SUBMIT</button></div>
+</section>
+
+<!-- Done -->
+<section class="page" id="p-done">
+  <h2>Thank you!</h2>
+  <p>Your response has been recorded.</p>
+  <p id="done-link" hidden>Returning you to CloudResearch Connect. If nothing happens, click the button below.</p>
+  <p><a id="done-a" class="next-link" href="#" hidden>Complete the study &gt;&gt;</a></p>
+</section>
+
+</main>
+
+<script>
+/* ===================== SETTINGS: edit these ===================== */
+// Your Apps Script web app link (Deploy > Manage deployments), ending in /exec
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3_m6UtYr2FuXU6u0__m-QUrAdrUakjpbGNynw6RgmpoOgGQpjYrd9nkosjgCrXDiqJQ/exec';   // Advice sheet web app
+const SHEET_TAB = '2 x 2 goals part 1';   // tab the responses go to (created automatically)
+const CONTACT_EMAIL = 'bella.ren@duke.edu';  // shown on the consent page
+const COMPLETION_URL = 'https://connect.cloudresearch.com/participant/project/69DCACF088/complete';        // CloudResearch Connect completion link
+const STUDY = 'advice_goal_2x2_v1';  // saved with every response
+const PAY = '$2';                 // shown on the consent page
+const MINUTES = '8';              // shown on the consent page
+const PREVIEW = false;            // true = preview, nothing is saved. Set to false before launch.
+/* ================================================================ */
+</script>
+<script>
+{
+  // ---- The four conditions: informational (hi/lo) x emotional (hi/lo) ----
+  const A_LOT = 'A lot', LITTLE = 'Very little';
+  const CONDS = {
+    info_hi_emo_hi: {
+      info: 'high', emo: 'high',
+      text: 'Think of a situation in your life where you would want to ask <strong>a good friend</strong> for advice, and you would want <strong>a lot of both</strong> kinds of help. You would want them to help you figure out what to do, <strong>and</strong> you would want them to listen, understand how you feel, and reassure you.',
+      eg: 'For example, a hard decision that is also weighing on you emotionally, where you need both a plan and some support.'
+    },
+    info_hi_emo_lo: {
+      info: 'high', emo: 'low',
+      text: 'Think of a situation in your life where you would want to ask <strong>a good friend</strong> for advice, and you would want <strong>a lot of informational help but very little emotional support</strong>. You mainly want facts, options, or a recommendation about what to do. You are <strong>not</strong> looking for reassurance or for them to make you feel better.',
+      eg: 'For example, a practical problem or decision that you feel fine about emotionally, where you just want to know the best thing to do.'
+    },
+    info_lo_emo_hi: {
+      info: 'low', emo: 'high',
+      text: 'Think of a situation in your life where you would want to talk to <strong>a good friend</strong> about it, and you would want <strong>a lot of emotional support but very little informational help</strong>. You mainly want them to listen, understand, and reassure you. You are <strong>not</strong> really looking for them to tell you what to do.',
+      eg: 'For example, something you already know how to handle, or cannot change, but that is still upsetting or stressful for you.'
+    },
+    info_lo_emo_lo: {
+      info: 'low', emo: 'low',
+      text: 'Think of a situation in your life where you would ask <strong>a good friend</strong> for advice, but you would want <strong>very little of either</strong> kind of help. You do not especially need help figuring out what to do, <strong>and</strong> you do not especially need emotional support.',
+      eg: 'For example, a minor matter you have mostly worked out and feel fine about, where you would bring it up mainly to keep someone in the loop, to include them, or to make conversation.'
+    }
+  };
+  const COND_KEYS = Object.keys(CONDS);
+
+  const SCALE = ['1 = Not at all', '2', '3', '4 = Moderately', '5', '6', '7 = Very much'];
+  const MC_ITEMS = [
+    ['mc_info_1', 'Help me weigh the pros and cons of my options'],
+    ['mc_info_2', 'Give me feedback and useful information about my situation'],
+    ['mc_info_3', 'Give me concrete suggestions or next steps'],
+    ['mc_emo_1', 'Listen to how I feel'],
+    ['mc_emo_2', 'Show that they understand and care about how I feel'],
+    ['mc_emo_3', 'Reassure me or encourage me']
+  ];
+  const MC2_ITEMS = [
+    ['mc_important', 'How important is this situation to you?'],
+    ['mc_ease', 'How easy was it to think of a situation that fit the instructions?']
+  ];
+  const CC_ITEMS = [
+    ['cc_1', 'informational', 'Sam is choosing between two laptops and wants a friend to say which one is the better deal.'],
+    ['cc_2', 'emotional', 'Jordan just had a rough week at work and wants a friend to listen and say it is okay to feel drained.'],
+    ['cc_3', 'informational', 'Alex wants to know the steps for disputing a charge on a credit card bill.'],
+    ['cc_4', 'emotional', 'Riley is nervous about a medical test next week and wants someone to reassure them.']
+  ];
+  const CC_OPTS = [['informational', 'Informational help'], ['emotional', 'Emotional support']];
+
+  const params = Object.fromEntries(new URLSearchParams(location.search));
+  const urlId = String(params.participantId || params.PROLIFIC_PID || params.workerId || '').trim();
+  if (urlId) document.getElementById('cid').value = urlId;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const words = s => (String(s).trim().match(/\S+/g) || []).length;
+
+  document.querySelectorAll('.pay').forEach(el => { el.textContent = PAY; });
+  document.querySelectorAll('.minutes').forEach(el => { el.textContent = MINUTES; });
+  $('contact').textContent = CONTACT_EMAIL;
+
+  const t = { start: Date.now() }, pageTimes = {};
+  const answers = {};
+  const pastes = {};
+  let curPage = 'p-consent', pageStart = Date.now();
+
+  // ---- Assignment. Live: the Google script hands out the condition with the fewest
+  // completed + in-progress participants, so the four cells fill equally.
+  // If the script can't be reached within 8 seconds, falls back to equal-probability random.
+  // In preview you can force a condition with #info-hi-emo-lo etc.
+  const setCond = (c, method) => {
+    const C = CONDS[c];
+    answers.cond = c; answers.cond_info = C.info; answers.cond_emo = C.emo; answers.assign_method = method;
+    $('cond-text').innerHTML = C.text;
+    $('cond-eg').textContent = C.eg;
+    $('t-info').textContent = C.info === 'high' ? A_LOT : LITTLE;
+    $('t-emo').textContent = C.emo === 'high' ? A_LOT : LITTLE;
+  };
+  const randomCond = () => COND_KEYS[Math.floor(Math.random() * COND_KEYS.length)];
+  let cond = randomCond();
+  const hashCond = location.hash.slice(1).replace(/-/g, '_');
+  if (PREVIEW && CONDS[params.cond]) cond = params.cond;
+  else if (PREVIEW && CONDS[hashCond]) cond = hashCond;
+  let assigned = PREVIEW;
+  setCond(cond, PREVIEW ? 'preview' : 'random_fallback');
+  const assignReady = PREVIEW ? Promise.resolve() : Promise.race([
+    fetch(SCRIPT_URL + '?assign=2x2').then(r => r.json()).then(d => {
+      if (d && d.ok && CONDS[d.cond]) { cond = d.cond; setCond(cond, 'balanced'); }
+    }).catch(() => {}),
+    new Promise(res => setTimeout(res, 8000))
+  ]).then(() => { assigned = true; });
+
+  if (PREVIEW) {
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.innerHTML = '<strong>Preview, nothing is saved.</strong> Condition: ' +
+      COND_KEYS.map(k => k === cond ? '<strong>' + k + '</strong>' : '<a href="#' + k.replace(/_/g, '-') + '">' + k + '</a>').join(' · ');
+    document.body.prepend(bar);
+    addEventListener('hashchange', () => location.reload());
+  }
+
+  const blockHtml = (items, scale, intro) =>
+    '<div class="block">' + (intro ? '<p>' + intro + '</p>' : '') +
+    '<p class="legend">' + scale.filter(s => s.includes('=')).join(' · ') + '</p>' +
+    '<table class="scale"><thead><tr><th class="item"></th>' + scale.map(s => '<th>' + s + '</th>').join('') + '</tr></thead><tbody>' +
+    items.map(([id, text]) => '<tr data-q="' + id + '"><td class="item">' + esc(text) + '</td>' +
+      scale.map((s, i) => '<td class="opt" data-l="' + (i + 1) + '"><input type="radio" name="' + id + '" value="' + (i + 1) + '" aria-label="' + esc(text) + ': ' + s + '"></td>').join('') +
+      '</tr>').join('') + '</tbody></table></div>';
+
+  // Comprehension check: shuffled scenarios, two options each
+  const ccOrder = shuffle(CC_ITEMS);
+  answers.cc_order = ccOrder.map(x => x[0]).join('|');
+  $('cc-a').innerHTML = ccOrder.map(([id, , text]) =>
+    '<div class="field"><div class="q">' + esc(text) + '</div><div class="choices" data-cc="' + id + '">' +
+    CC_OPTS.map(([v, l]) => '<label><input type="radio" name="' + id + '" value="' + v + '">' + l + '</label>').join('') +
+    '</div></div>').join('');
+
+  // Items stay grouped: the 3 informational items together, the 3 emotional items together.
+  // Which group comes first is randomized; order within each group is fixed.
+  const infoFirst = Math.random() < 0.5;
+  const infoItems = MC_ITEMS.filter(x => x[0].startsWith('mc_info')), emoItems = MC_ITEMS.filter(x => x[0].startsWith('mc_emo'));
+  const mcOrder = infoFirst ? infoItems.concat(emoItems) : emoItems.concat(infoItems);
+  answers.mc_block_first = infoFirst ? 'informational' : 'emotional';
+  answers.mc_item_order = mcOrder.map(x => x[0]).join('|');
+  $('mc-a').innerHTML = blockHtml(mcOrder, SCALE, 'In this situation, how much would you want your good friend to do each of the following?');
+  $('mc-b').innerHTML = blockHtml(MC2_ITEMS, SCALE, 'Please answer the following about the situation you wrote about.');
+
+  // Live word counters and paste counts on every text box with a minimum
+  document.querySelectorAll('textarea[data-min]').forEach(ta => {
+    const out = document.querySelector('.count[data-for="' + ta.id + '"]');
+    const min = Number(ta.dataset.min);
+    const upd = () => { const n = words(ta.value); out.textContent = n + ' words' + (n < min ? ' (please write at least ' + min + ')' : ''); out.classList.toggle('low', n > 0 && n < min); };
+    ta.addEventListener('input', upd); upd();
+    ta.addEventListener('paste', () => { pastes[ta.id] = (pastes[ta.id] || 0) + 1; });
+  });
+
+  document.addEventListener('change', e => {
+    const tr = e.target.closest && e.target.closest('tr.missing');
+    if (tr) tr.classList.remove('missing');
+    const ch = e.target.closest && e.target.closest('.choices.missing');
+    if (ch) ch.classList.remove('missing');
+  });
+
+  // ---- No-paste and typing-behaviour checks on text boxes marked data-nopaste.
+  // Blocks paste, drop and other bulk insertions; logs keystrokes, bulk inserts,
+  // tab switches and typing speed, and sets ai_flag when the pattern looks pasted or AI-written.
+  const typing = {};
+  const blockedTypes = /^(insertFromPaste|insertFromPasteAsQuotation|insertFromDrop|insertFromYank|insertReplacementText)$/;
+  document.querySelectorAll('textarea[data-nopaste]').forEach(ta => {
+    const T = typing[ta.id] = { keys: 0, blocked: 0, bulk: 0, bulkChars: 0, first: 0, last: 0, blurs: 0, awayMs: 0, awayAt: 0 };
+    const warn = () => { $('rc-err').textContent = 'Pasting is turned off. Please type your response yourself.'; $('rc-err').classList.add('on'); };
+    ['paste', 'drop'].forEach(ev => ta.addEventListener(ev, e => { e.preventDefault(); T.blocked++; warn(); }));
+    ta.addEventListener('contextmenu', e => e.preventDefault());
+    ta.addEventListener('beforeinput', e => {
+      if (blockedTypes.test(e.inputType) && !(e.inputType === 'insertReplacementText' && (e.data || '').length < 25)) { e.preventDefault(); T.blocked++; warn(); return; }
+      const n = (e.data || '').length;
+      if (e.inputType === 'insertText' && n > 3) { T.bulk++; T.bulkChars += n; }   // multi-character insert not from one keystroke
+    });
+    ta.addEventListener('keydown', e => {
+      const now = Date.now();
+      if (!T.first) T.first = now;
+      T.last = now;
+      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') T.keys++;
+    });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (curPage !== 'p-recall') return;
+    Object.values(typing).forEach(T => {
+      if (document.hidden) { T.blurs++; T.awayAt = Date.now(); }
+      else if (T.awayAt) { T.awayMs += Date.now() - T.awayAt; T.awayAt = 0; }
+    });
+  });
+  function typingSummary(id) {
+    const T = typing[id], len = $(id).value.length;
+    const mins = T.first ? Math.max((T.last - T.first) / 60000, 0.01) : 0;
+    const wpm = mins ? Math.round(words($(id).value) / mins) : 0;
+    const keyRatio = len ? +(T.keys / len).toFixed(2) : 0;   // ~1 or more when typed; well below 1 when inserted
+    const reasons = [];
+    if (T.blocked) reasons.push('paste_attempt');
+    if (keyRatio < 0.8) reasons.push('few_keystrokes');
+    if (T.bulkChars > 0.2 * len) reasons.push('bulk_insert');
+    if (wpm > 120) reasons.push('too_fast');
+    if (T.blurs > 0 && T.awayMs > 20000) reasons.push('left_page');
+    const p = id + '_';
+    return {
+      [p + 'keystrokes']: T.keys, [p + 'chars']: len, [p + 'key_ratio']: keyRatio,
+      [p + 'paste_blocked']: T.blocked, [p + 'bulk_inserts']: T.bulk, [p + 'bulk_chars']: T.bulkChars,
+      [p + 'typing_sec']: T.first ? Math.round((T.last - T.first) / 1000) : 0, [p + 'wpm']: wpm,
+      [p + 'tab_switches']: T.blurs, [p + 'away_sec']: Math.round(T.awayMs / 1000),
+      ai_flag: reasons.length ? 1 : 0, ai_flag_reasons: reasons.join('|')
+    };
+  }
+
+  function collect(containerId) {
+    let missing = 0;
+    document.querySelectorAll('#' + containerId + ' tr[data-q]').forEach(tr => {
+      const c = tr.querySelector('input:checked');
+      tr.classList.toggle('missing', !c);
+      if (c) answers[tr.dataset.q] = Number(c.value); else missing++;
+    });
+    return missing;
+  }
+  function needText(id, min, errId, label) {
+    const n = words($(id).value);
+    if (n < min) { $(errId).textContent = 'Please write at least ' + min + ' words ' + label + ' before continuing.'; $(errId).classList.add('on'); $(id).focus(); return false; }
+    answers[id] = $(id).value.trim(); answers[id + '_words'] = n;
+    return true;
+  }
+
+  function show(id) {
+    pageTimes['sec_' + curPage.slice(2).replace(/-/g, '_')] = Math.round((Date.now() - pageStart) / 1000);
+    curPage = id; pageStart = Date.now();
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
+    window.scrollTo(0, 0);
+    if (id === 'p-mc') $('show-request').textContent = answers.request || '';
+  }
+
+  document.querySelectorAll('button[data-go]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.go === 'p-intro') answers.consent = 'agreed';
+    show(b.dataset.go);
+  }));
+
+  $('cc-next').addEventListener('click', () => {
+    let missing = 0, correct = 0;
+    CC_ITEMS.forEach(([id, right]) => {
+      const box = document.querySelector('[data-cc="' + id + '"]');
+      const c = document.querySelector('input[name=' + id + ']:checked');
+      box.classList.toggle('missing', !c);
+      if (!c) { missing++; return; }
+      answers[id] = c.value;
+      answers[id + '_correct'] = c.value === right ? 1 : 0;
+      correct += c.value === right ? 1 : 0;
+    });
+    $('cc-err').classList.toggle('on', missing > 0);
+    if (missing) return;
+    answers.cc_score = correct;   // out of 4; saved, does not block
+    if (assigned) { show('p-recall'); return; }
+    const btn = $('cc-next'); btn.disabled = true; btn.textContent = 'LOADING…';
+    assignReady.then(() => { btn.disabled = false; btn.textContent = 'NEXT >>'; show('p-recall'); });
+  });
+
+  $('rc-next').addEventListener('click', () => {
+    $('rc-err').classList.remove('on');
+    if (!needText('request', 40, 'rc-err', 'in your request')) return;
+    if (!$('pledge').checked) { $('rc-err').textContent = 'Please confirm that you wrote this response yourself without AI.'; $('rc-err').classList.add('on'); return; }
+    Object.assign(answers, typingSummary('request'));
+    answers.ai_pledge = 1;
+    show('p-mc');
+  });
+
+  $('mc-next').addEventListener('click', () => {
+    const miss = collect('mc-a') + collect('mc-b');
+    $('mc-err').classList.toggle('on', miss > 0);
+    if (miss) return;
+    show('p-exit');
+  });
+
+  $('submit').addEventListener('click', () => {
+    const btn = $('submit'), err = $('x-err');
+    const g = document.querySelector('input[name=gender]:checked');
+    if (!PREVIEW && !$('cid').value.trim()) {
+      err.textContent = 'Please enter your Connect ID.'; err.classList.add('on'); $('cid').focus(); return;
+    }
+    show('p-exit');   // records time on the exit page
+    const payload = Object.assign({}, answers, pageTimes, {
+      participant_id: $('cid').value.trim(),
+      url_participant_id: urlId,
+      assignment_id: params.assignmentId || '',
+      project_id: params.projectId || '',
+      study: STUDY,
+      sheet: SHEET_TAB,
+      
+      gender: g ? g.value : '',
+      age: $('age').value,
+      comments: $('comments').value,
+      sec_total: Math.round((Date.now() - t.start) / 1000),
+      started_at: new Date(t.start).toISOString(),
+      user_agent: navigator.userAgent,
+      url_params: JSON.stringify(params)
+    });
+    const finish = auto => {
+      if (/^https:\/\//.test(COMPLETION_URL)) {
+        const a = $('done-a');
+        a.href = COMPLETION_URL; a.hidden = false;
+        $('done-link').hidden = false;
+        if (auto) location.href = COMPLETION_URL;
+      }
+      show('p-done');
+    };
+    if (PREVIEW) { console.log('payload', payload); window.__payload = payload; finish(false); return; }
+    btn.disabled = true; btn.textContent = 'SAVING…'; err.classList.remove('on');
+    const fail = () => {
+      btn.disabled = false; btn.textContent = 'SUBMIT';
+      err.textContent = 'Your response could not be saved. Please check your connection and press Submit again.';
+      err.classList.add('on');
+    };
+    fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(r => r.json())
+      .then(d => { if (!d || !d.ok) throw new Error((d && d.error) || 'save failed'); finish(true); })
+      .catch(fail);
+  });
+}
+</script>
+</body>
+</html>
