@@ -902,7 +902,15 @@ const EXCLUDE_ROWS = [2, 12, 32, 80, 81, 4, 79, 70, 6, 10, 25, 28, 40, 64, 78];
     };
     if (PREVIEW) { console.log('payload', payload); window.__payload = payload; finish(false); return; }
     btn.disabled = true; btn.textContent = 'SAVING…'; err.classList.remove('on');
-    const fail = () => { btn.disabled = false; btn.textContent = 'SUBMIT'; err.textContent = 'Your response could not be saved. Please check your connection and press Submit again.'; err.classList.add('on'); };
+    // If saving fails twice, still let the participant finish so nobody is stuck on this page.
+    const fail = () => {
+      fails = (window.__saveFails = (window.__saveFails || 0) + 1);
+      btn.disabled = false; btn.textContent = 'SUBMIT';
+      err.textContent = fails < 2 ? 'Your response could not be saved. Please press Submit again.' : 'We could not save your response, but you can still complete the study.';
+      err.classList.add('on');
+      if (fails >= 2) { document.querySelector('#p-done p').textContent = 'Thank you for participating.'; finish(false); }
+    };
+    let fails = 0;
     fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
       .then(r => r.json()).then(d => { if (!d || !d.ok) throw new Error((d && d.error) || 'save failed'); finish(true); }).catch(fail);
   });
