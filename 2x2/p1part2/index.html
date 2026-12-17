@@ -55,6 +55,10 @@
     .scale td.opt { display: inline-block; width: 14.28%; font-size: 12px; color: #555; }
     .scale td.opt::after { content: attr(data-l); display: block; }
   }
+  .goalbox { border: 1px solid #e3e5e8; border-left: 4px solid #012169; border-radius: 4px; padding: 6px 18px 8px; margin: 18px 0; }
+  .goalbox h3 { margin-top: 12px; }
+  .egs { font-size: 15px; color: #444; }
+  .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
   .preview-bar { position: sticky; top: 0; z-index: 5; background: #fff8d6; border-bottom: 1px solid #e8d77a; padding: 10px 16px; font-size: 14px; text-align: center; }
   .preview-bar a { color: #012169; }
 </style>
@@ -69,7 +73,7 @@
   <h3>Purpose and procedures</h3>
   <p>We would like to invite you to participate in a study which explores how people respond when others ask them for advice. The task given in this study is not difficult, challenging or tiring. In this online study, you will read a short message and answer some questions about it.</p>
   <h3>Procedure</h3>
-  <p>You will imagine that a good friend has sent you a message, read the message, and answer some questions about what your friend wants from you. In total, the study will take approximately <span class="minutes"></span> minutes.</p>
+  <p>You will read a short description of what people look for when they ask for advice, imagine that a good friend has sent you a message, read the message, and answer some questions about what your friend wants from you. In total, the study will take approximately <span class="minutes"></span> minutes.</p>
   <h3>Compensation for participation</h3>
   <p>You will be compensated <span class="pay"></span> for your time.</p>
   <h3>Potential risks</h3>
@@ -85,6 +89,37 @@
   <h3>Declaration</h3>
   <p>I fully understand the contents of this consent form and agree to participate in this study. I also agree not to disclose the details of the study to other parties.</p>
   <div class="nav"><button class="next" id="consent-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Overview of the task -->
+<section class="page" id="p-overview">
+  <h2>What you will do</h2>
+  <p>In this survey, you will read a message. Imagine that a <strong>good friend</strong> of yours sent you this message to ask for your advice.</p>
+  <p>You will then answer some questions about <strong>what your friend is looking for</strong> from you.</p>
+  <p>First, on the next page, you will read a short description of what people look for when they ask for advice.</p>
+  <div class="nav"><button class="next" id="overview-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Intro: the two goals and the task -->
+<section class="page" id="p-intro">
+  <h2>What people look for when they ask for advice</h2>
+  <p>When people ask someone for advice, they are usually looking for two kinds of help. People can want a lot of one, a lot of both, or not much of either. Please read the descriptions of each carefully.</p>
+
+  <div class="goalbox">
+    <h3>1. Informational help: help figuring out what to do</h3>
+    <p>This is when the person wants you to help them <strong>solve the problem or make the decision</strong>. They want you to give them facts or information, point out options they had not thought of, share what you would do, or recommend a specific course of action.</p>
+    <p class="egs">For example, they might want you to say: <em>"Here are the pros and cons of each offer."</em> or <em>"I would call the landlord first, and here is what I would say."</em></p>
+  </div>
+
+  <div class="goalbox">
+    <h3>2. Emotional support: help feeling better</h3>
+    <p>This is when the person wants you to help them <strong>feel better about the situation</strong>. They want you to listen, show that you understand how they feel, tell them their feelings make sense, reassure them, or encourage them.</p>
+    <p class="egs">For example, they might want you to say: <em>"That sounds really stressful. Anyone would feel that way."</em> or <em>"You are handling this better than you think."</em></p>
+  </div>
+
+  <p>These two kinds of help are separate. Sometimes people mostly want one, sometimes they want both, and sometimes they do not need much of either.</p>
+  <p>On the next page, you will read your friend's message. Then you will rate <strong>how much your friend wants each kind of help</strong> from you.</p>
+  <div class="nav"><button class="next" id="intro-next">NEXT &gt;&gt;</button></div>
 </section>
 
 <!-- Page 1: read the message -->
@@ -103,13 +138,6 @@
   <p class="label">Your friend's message:</p>
   <div class="msg" id="msg-2"></div>
   <div id="rate-a"></div>
-  <div class="block">
-    <div class="field">
-      <label class="q" for="summary">In one or two sentences, what is your friend's situation?</label>
-      <textarea id="summary" data-min="8" data-nopaste></textarea>
-      <div class="count" data-for="summary"></div>
-    </div>
-  </div>
   <p class="err" id="rate-err"></p>
   <div class="nav"><button class="next" id="rate-next">NEXT &gt;&gt;</button></div>
 </section>
@@ -137,6 +165,11 @@
   <div class="field">
     <label class="q" for="comments">Please add any additional comments below:</label>
     <textarea id="comments"></textarea>
+  </div>
+  <!-- Bot trap: hidden from people (off screen, skipped by keyboard and screen readers). Bots that fill every field fill it. -->
+  <div class="hp" aria-hidden="true">
+    <label for="hp_email">Leave this field empty</label>
+    <input type="text" id="hp_email" name="email_confirm" tabindex="-1" autocomplete="off">
   </div>
   <p class="err" id="x-err"></p>
   <div class="nav"><button class="next" id="submit">SUBMIT</button></div>
@@ -814,24 +847,6 @@ const EXCLUDE_ROWS = [2, 12, 32, 80, 81, 4, 79, 70, 6, 10, 25, 28, 40, 64, 78];
       '</tr>').join('') + '</tbody></table></div>';
   document.addEventListener('change', e => { const tr = e.target.closest && e.target.closest('tr.missing'); if (tr) tr.classList.remove('missing'); });
 
-  // Summary box: word counter, paste blocked, typing logged (same checks as part 1)
-  const ta = $('summary'), cnt = document.querySelector('.count[data-for="summary"]');
-  const T = { keys: 0, blocked: 0, bulkChars: 0, first: 0, last: 0, blurs: 0, awayMs: 0, awayAt: 0 };
-  const upd = () => { const n = words(ta.value); cnt.textContent = n + ' words' + (n < 8 ? ' (please write at least 8)' : ''); cnt.classList.toggle('low', n > 0 && n < 8); };
-  ta.addEventListener('input', upd); upd();
-  const warn = () => { $('rate-err').textContent = 'Pasting is turned off. Please type your answer yourself.'; $('rate-err').classList.add('on'); };
-  ['paste', 'drop'].forEach(ev => ta.addEventListener(ev, e => { e.preventDefault(); T.blocked++; warn(); }));
-  ta.addEventListener('contextmenu', e => e.preventDefault());
-  ta.addEventListener('beforeinput', e => {
-    if (/^(insertFromPaste|insertFromPasteAsQuotation|insertFromDrop|insertFromYank)$/.test(e.inputType)) { e.preventDefault(); T.blocked++; warn(); return; }
-    if (e.inputType === 'insertText' && (e.data || '').length > 3) T.bulkChars += e.data.length;
-  });
-  ta.addEventListener('keydown', e => { const now = Date.now(); if (!T.first) T.first = now; T.last = now; if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') T.keys++; });
-  document.addEventListener('visibilitychange', () => {
-    if (curPage !== 'p-rate') return;
-    if (document.hidden) { T.blurs++; T.awayAt = Date.now(); } else if (T.awayAt) { T.awayMs += Date.now() - T.awayAt; T.awayAt = 0; }
-  });
-
   function show(id) {
     pageTimes['sec_' + curPage.slice(2)] = Math.round((Date.now() - pageStart) / 1000);
     curPage = id; pageStart = Date.now();
@@ -841,8 +856,12 @@ const EXCLUDE_ROWS = [2, 12, 32, 80, 81, 4, 79, 70, 6, 10, 25, 28, 40, 64, 78];
 
   $('consent-next').addEventListener('click', () => {
     answers.consent = 'agreed';
+    show('p-overview');
+  });
+  $('overview-next').addEventListener('click', () => show('p-intro'));
+  $('intro-next').addEventListener('click', () => {
     if (assigned) { show('p-read'); return; }
-    const btn = $('consent-next'); btn.disabled = true; btn.textContent = 'LOADING…';
+    const btn = $('intro-next'); btn.disabled = true; btn.textContent = 'LOADING…';
     assignReady.then(() => { btn.disabled = false; btn.textContent = 'NEXT >>'; show('p-read'); });
   });
   $('read-next').addEventListener('click', () => show('p-rate'));
@@ -856,21 +875,7 @@ const EXCLUDE_ROWS = [2, 12, 32, 80, 81, 4, 79, 70, 6, 10, 25, 28, 40, 64, 78];
       if (c) answers[tr.dataset.q] = Number(c.value); else missing++;
     });
     if (missing) { err.textContent = 'Please answer every question before continuing.'; err.classList.add('on'); return; }
-    const n = words(ta.value);
-    if (n < 8) { err.textContent = 'Please write at least 8 words about your friend\'s situation before continuing.'; err.classList.add('on'); ta.focus(); return; }
     answers.attn_pass = answers.attn_check === 2 ? 1 : 0;
-    answers.summary = ta.value.trim(); answers.summary_words = n;
-    const len = ta.value.length, keyRatio = len ? +(T.keys / len).toFixed(2) : 0;
-    const reasons = [];
-    if (T.blocked) reasons.push('paste_attempt');
-    if (keyRatio < 0.8) reasons.push('few_keystrokes');
-    if (T.bulkChars > 0.2 * len) reasons.push('bulk_insert');
-    if (T.blurs > 0 && T.awayMs > 20000) reasons.push('left_page');
-    Object.assign(answers, {
-      summary_keystrokes: T.keys, summary_key_ratio: keyRatio, summary_paste_blocked: T.blocked, summary_bulk_chars: T.bulkChars,
-      summary_tab_switches: T.blurs, summary_away_sec: Math.round(T.awayMs / 1000),
-      ai_flag: reasons.length ? 1 : 0, ai_flag_reasons: reasons.join('|')
-    });
     show('p-exit');
   });
 
@@ -883,6 +888,7 @@ const EXCLUDE_ROWS = [2, 12, 32, 80, 81, 4, 79, 70, 6, 10, 25, 28, 40, 64, 78];
       participant_id: $('cid').value.trim(), url_participant_id: urlId,
       assignment_id: params.assignmentId || '', project_id: params.projectId || '',
       study: STUDY, sheet: SHEET_TAB,
+      bot_honeypot: $('hp_email').value, bot_flag: $('hp_email').value ? 1 : 0,
       gender: g ? g.value : '', age: $('age').value, comments: $('comments').value,
       sec_total: Math.round((Date.now() - t.start) / 1000), started_at: new Date(t.start).toISOString(),
       user_agent: navigator.userAgent, url_params: JSON.stringify(params)
