@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advice goals study, part 2</title>
+<meta name="claude:search" content="A short online research survey in which participants read a message from a hypothetical good friend and rate how much the friend wants informational help and emotional support, on 1 to 7 scales. It looks like a plain university survey with a navy header, one column, rating grids and a short text box.">
+<meta name="robots" content="noindex">
+<style>
+  /* Same look as part 1: navy header #012169, white page, one centred 760px column */
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #f4f5f7; color: #1d1d1f; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: #012169; color: #fff; text-align: center; padding: 18px 16px; }
+  header .t1 { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  main { max-width: 760px; margin: 0 auto; background: #fff; min-height: calc(100vh - 80px); padding: 32px clamp(16px, 5vw, 48px) 48px; }
+  h2 { font-size: 22px; margin: 0 0 16px; }
+  h3 { font-size: 17px; margin: 22px 0 4px; }
+  p { margin: 0 0 12px; }
+  .page { display: none; }
+  .page.on { display: block; }
+  .nav { display: flex; justify-content: flex-end; margin-top: 32px; }
+  button.next { font-family: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 0 28px; border: 0; border-radius: 4px; background: #012169; color: #fff; cursor: pointer; }
+  button.next:disabled { opacity: .5; cursor: default; }
+  a.next-link { display: inline-flex; align-items: center; min-height: 46px; padding: 0 28px; border-radius: 4px; background: #012169; color: #fff; font-weight: 600; text-decoration: none; }
+  a.next-link[hidden] { display: none; }
+  button.next:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #4a90e2; outline-offset: 2px; }
+  .err { color: #b00020; font-size: 15px; margin-top: 12px; display: none; }
+  .err.on { display: block; }
+  .block { margin-top: 28px; padding-top: 22px; border-top: 1px solid #e3e5e8; }
+  .scale { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+  .scale th { font-size: 13px; font-weight: 500; color: #555; padding: 6px 2px; text-align: center; vertical-align: bottom; }
+  .scale th.item, .scale td.item { width: 40%; text-align: left; }
+  .scale td { padding: 10px 2px; text-align: center; border-top: 1px solid #eef0f2; }
+  .scale td.item { font-size: 16px; padding-right: 12px; }
+  .scale input { width: 22px; height: 22px; cursor: pointer; }
+  .scale tr.missing td { background: #fff4f4; }
+  .choices label { display: block; padding: 6px 0; cursor: pointer; }
+  .choices input { width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
+  input[type=number], input[type=text], textarea { font: inherit; font-size: 16px; width: 100%; max-width: 420px; padding: 10px; border: 1px solid #c8ccd1; border-radius: 4px; }
+  textarea { max-width: 100%; min-height: 90px; }
+  .count { font-size: 14px; color: #6e6e73; margin-top: 4px; }
+  .count.low { color: #b00020; }
+  .field { margin-bottom: 22px; }
+  .field > .q { display: block; font-weight: 600; margin-bottom: 6px; }
+  .msg { background: #f4f5f7; border-left: 4px solid #012169; border-radius: 4px; padding: 14px 18px; margin: 8px 0 20px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; }
+  .label { font-size: 14px; font-weight: 600; color: #555; margin: 0; }
+  .legend { display: none; font-size: 14px; color: #555; }
+  @media (max-width: 600px) {
+    .legend { display: block; }
+    .scale thead { display: none; }
+    .scale, .scale tbody, .scale tr { display: block; width: 100%; }
+    .scale tr { padding: 12px 0; border-top: 1px solid #eef0f2; }
+    .scale td { border: 0; padding: 2px 0; }
+    .scale td.item { display: block; width: 100%; padding-bottom: 8px; }
+    .scale td.opt { display: inline-block; width: 14.28%; font-size: 12px; color: #555; }
+    .scale td.opt::after { content: attr(data-l); display: block; }
+  }
+  .preview-bar { position: sticky; top: 0; z-index: 5; background: #fff8d6; border-bottom: 1px solid #e8d77a; padding: 10px 16px; font-size: 14px; text-align: center; }
+  .preview-bar a { color: #012169; }
+</style>
+</head>
+<body>
+<header><div class="t1">Duke University</div></header>
+<main>
+
+<!-- Consent -->
+<section class="page on" id="p-consent">
+  <h2>Consent Form</h2>
+  <h3>Purpose and procedures</h3>
+  <p>We would like to invite you to participate in a study which explores how people respond when others ask them for advice. The task given in this study is not difficult, challenging or tiring. In this online study, you will read a short message and answer some questions about it.</p>
+  <h3>Procedure</h3>
+  <p>You will imagine that a good friend has sent you a message, read the message, and answer some questions about what your friend wants from you. In total, the study will take approximately <span class="minutes"></span> minutes.</p>
+  <h3>Compensation for participation</h3>
+  <p>You will be compensated <span class="pay"></span> for your time.</p>
+  <h3>Potential risks</h3>
+  <p>This procedure has no known risks greater than those of ordinary daily life. The message you read was written by another study participant about a situation in their life, and some messages mention personal difficulties such as stress, health, work or family problems.</p>
+  <h3>Potential benefits</h3>
+  <p>This study explores an area that has not been previously examined by prior management and psychology research. It has the potential to provide new data to the existing literature and serve as the basis for future research.</p>
+  <h3>Confidentiality</h3>
+  <p>All data collected will remain completely anonymous. No identifying information will be recorded or shared. Any information obtained in this study will remain strictly confidential and will be used for research purposes only.</p>
+  <h3>Participation and withdrawal</h3>
+  <p>Your participation is totally voluntary. This means that you may withdraw from the study at any time you wish to do so without any negative consequence.</p>
+  <h3>Questions and concerns</h3>
+  <p>Please direct your questions to Dr. Bella Ren at <span id="contact"></span></p>
+  <h3>Declaration</h3>
+  <p>I fully understand the contents of this consent form and agree to participate in this study. I also agree not to disclose the details of the study to other parties.</p>
+  <div class="nav"><button class="next" id="consent-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 1: read the message -->
+<section class="page" id="p-read">
+  <h2>A message from your friend</h2>
+  <p>Imagine that one of your <strong>good friends</strong> sends you the message below. They are coming to you about a situation in their life.</p>
+  <p>Please read it carefully. You will be asked questions about it on the next page.</p>
+  <p class="label">Your friend's message:</p>
+  <div class="msg" id="msg-1"></div>
+  <div class="nav"><button class="next" id="read-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Page 2: ratings -->
+<section class="page" id="p-rate">
+  <h2>What does your friend want from you?</h2>
+  <p class="label">Your friend's message:</p>
+  <div class="msg" id="msg-2"></div>
+  <div id="rate-a"></div>
+  <div class="block">
+    <div class="field">
+      <label class="q" for="summary">In one or two sentences, what is your friend's situation?</label>
+      <textarea id="summary" data-min="8" data-nopaste></textarea>
+      <div class="count" data-for="summary"></div>
+    </div>
+  </div>
+  <p class="err" id="rate-err"></p>
+  <div class="nav"><button class="next" id="rate-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- Exit questions -->
+<section class="page" id="p-exit">
+  <h2>Exit Questions</h2>
+  <div class="field">
+    <label class="q" for="cid">Please enter your Connect ID:</label>
+    <input type="text" id="cid" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="field">
+    <div class="q">What gender do you identify as?</div>
+    <div class="choices">
+      <label><input type="radio" name="gender" value="Woman">Woman</label>
+      <label><input type="radio" name="gender" value="Man">Man</label>
+      <label><input type="radio" name="gender" value="Non-binary">Non-binary</label>
+      <label><input type="radio" name="gender" value="Not listed">Not listed</label>
+    </div>
+  </div>
+  <div class="field">
+    <label class="q" for="age">Please enter your age:</label>
+    <input type="number" id="age" min="18" max="120" inputmode="numeric">
+  </div>
+  <div class="field">
+    <label class="q" for="comments">Please add any additional comments below:</label>
+    <textarea id="comments"></textarea>
+  </div>
+  <p class="err" id="x-err"></p>
+  <div class="nav"><button class="next" id="submit">SUBMIT</button></div>
+</section>
+
+<!-- Done -->
+<section class="page" id="p-done">
+  <h2>Thank you!</h2>
+  <p>Your response has been recorded.</p>
+  <p id="done-link" hidden>Returning you to CloudResearch Connect. If nothing happens, click the button below.</p>
+  <p><a id="done-a" class="next-link" href="#" hidden>Complete the study &gt;&gt;</a></p>
+</section>
+
+</main>
+
+<script>
+/* ===================== SETTINGS: edit these ===================== */
+// Same Apps Script web app as part 1 (update its Code.gs first, then Deploy > Manage deployments > New version)
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzrnz1B7rQvz3gPmGshTPpoXKtAMJU1eq3GqK48hV_SaPmOmuFUtcUgtXxu20vsc-2Z/exec';
+const SHEET_TAB = '2 x 2 goals part 2';   // tab the responses go to (created automatically)
+const CONTACT_EMAIL = 'zhiying.ren@duke.edu';  // shown on the consent page
+const COMPLETION_URL = 'https://connect.cloudresearch.com/participant/project/69DCACF088/complete';  // CloudResearch Connect completion link (same as part 1)
+const STUDY = 'advice_goal_2x2_part2_v1';
+const PAY = '$1';
+const MINUTES = '3';
+const PREVIEW = false;           // true = preview, nothing is saved.
+// Part 1 sheet rows left out of the pool (low quality, or written about the friend in the third person)
+const EXCLUDE_ROWS = [2, 12, 32, 80, 81, 4, 79, 70, 6, 10, 25, 28, 40, 64, 78];
+/* ================================================================ */
+</script>
+<script>
+{
+  // Part 1 requests. id = row in the "2 x 2 goals part 1" tab; cond = the part 1 condition that produced it.
+  const ALL_REQUESTS = [
+ {
+  "id": 2,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "f f f f f f f f ff f f fthis is ta. time that;aowij aowijfa;owifj awofij a;owfij a;owrejf aowfj j j j j v f f f f. f f f f f f f f. f f"
+ },
+ {
+  "id": 3,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "i'm considering buying a giant snorlax plush. it is very expensive. but it is also something that i have always wanted for my whole life for as long as i can remember. do you think i should buy the giant snorlax plush?"
+ },
+ {
+  "id": 4,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I am looking for advice on how to select a new laptop that suits my needs. I do a lot of computing/coding and I am also interested in learning more about local AI models. So I imagine I need a computer that is stronger than what I currently have, but I also want one that can be easily transported (i.e., not too large and not too heavy)."
+ },
+ {
+  "id": 5,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "Hi - I'm dealing with a situation and I thought I should make you aware of it. However I have it completely under control and I also feel good about everything that's going on. So I've got this but just wanted to let you know!"
+ },
+ {
+  "id": 6,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I am currently going up for promotion. This process involves submitting a promotion profile, an application, and conducting an interview. I would seek advice on how to make my profile and application as pristine as possible. I would also likely ask my friend to help me do a mock interview to prepare for the actual one."
+ },
+ {
+  "id": 7,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "hey, i was wondering if you could help me prepare for the job interview. i'm very nervous about the whole thing, i'm not really sure how to prepare myself for any questions and was wondering if you could help me prepare for it. i'm not ready for anything they may ask me."
+ },
+ {
+  "id": 8,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I would want help in figuring out what to do with my finances. How much in savings sounds good? What is the market like? Should I go for security or higher risk? I need to know the facts of these things more clearly and would like another's input."
+ },
+ {
+  "id": 9,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "I'm planning on going to the movies by myself this weekend. Usually I like making plans with others but I feel good about my decision to go on my own. I might make future plans to see people but for now I am mostly content."
+ },
+ {
+  "id": 10,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I would ask my good friend what could I do with an exam I am struggling to study. I would like my friend to be supportive and give advice with the exam I am about to take. I would like my friend to be with me."
+ },
+ {
+  "id": 11,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I had been so scared about moving states and was worried if I was making the right decision. I couldn't turn back on my decision, but I needed my friend there to tell me I was going to be okay and it was right."
+ },
+ {
+  "id": 12,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "My friend Jill was hesitant to let her daughter go to her fathers family for Thanksgiving. I told her that it should be her choice. She did not want to let her go at first but I convinced her. Everyone was happy in the end."
+ },
+ {
+  "id": 13,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "Hey, Heather, it's almost Christmas and I can't think of what to get Paul. Money has been tight and I haven't gotten anyone a gift in forever, lol. I know you are a creative gift giver, what types of gifts have you been giving lately? Anything new and unique?"
+ },
+ {
+  "id": 14,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I have been having a rough week at work due to my bosses attitude. I get yelled at over small things, get scolded when I make mistakes, and continue to be loaded with work that I don't feel competent enough to do. I really need someone to lend an ear and reassure me."
+ },
+ {
+  "id": 15,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "My mother is 83 and slipping cognitively. It's getting really bad. Her father had Alzheimeer's and I seem to remember his decline was gradual. My mother has changed almost over night and doesn't even recognize anything and she thinks her husband is her FATHER. I lost my father in February and now I'm losing my mother."
+ },
+ {
+  "id": 16,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "So I'm struggling to decide what to do in my career.  I've been at my current job for 15 years and starting to feel both burnt out and like I've grown all I can here.  But...it's comfortable here.  So I'd be giving up that comfort with what I know for something unknown.  What if I make a bad choice??  What would you do if you were me?  Do you think now is the time to try to find a new job or career?"
+ },
+ {
+  "id": 17,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "Maddie, I have noticed recently that my teeth have started to shift since I got braces. I am not sure what to do because I feel like I am too old and impatient for braces, but I hate the way my smile looks now. DO you think I should get invisalign or is there something else I should consider?"
+ },
+ {
+  "id": 18,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "So, last week was incredibly busy for me and I had a hard time balancing work, social obligations, and household responsibilities. It felt like there just weren't enough hours in the day and I as getting really stressed out. It ended up working out though, and thankfully, this week is a little bit calmer for me."
+ },
+ {
+  "id": 19,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "Hi, I am new to Medicare and would like your help in choosing what to choose based on your experience. I would like to be covered anywhere in the country, with as little chance of being denied coverage for specialists, etc. as possible. Also, I don't have a lot of money so that is a large factor in helping with my final decision."
+ },
+ {
+  "id": 20,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I met a woman online. She is funny, smart, and beautiful. She seems to like me as much as I like her. The problem is she lives really far away from me. In fact she lives in another country. What should I do about this? Should I try to meet a different woman?"
+ },
+ {
+  "id": 21,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I am looking at earphones and I've never had any before, so I need help. I know you have had them for years, so which brands/styles are best for clear sound and blocking out background noise? What about battery life? If you could give me some tips and advice from your own experience I would appreciate it."
+ },
+ {
+  "id": 22,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "Hey, I'm trying to think of an activity to do with my mother in law on Christmas day. We want to do something festive that captures the Christmas spirit. Do you have any ideas of things that are open on Christmas day that we could do?"
+ },
+ {
+  "id": 23,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "My husband hasnt changed or made as much progress as I would hope by now. I feel like im done. Im really tired of feeling like im the only adult in the room and feeling like im managing my husband like im his mom or something. Im pretty sure I dont love him anymore because I dont feel upset or anything as I type out this message. I just feel over it all. What do you think?"
+ },
+ {
+  "id": 24,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "Hey, so I've been going through a rough time lately with the whole job thing. I'm just feeling awful about not knowing what's next or being able to land an interview. It's a little silly because I've been the 'well-educated big tech bread winner' of the family for so long, but it has me feeling really down about myself. That said, I don't want to go back to that life, either. Is there something you can think of that might help me get some regular employment again? Opportunities that don't involve AI, I mean, because that world caused my mental and physical health to deteriorate so much I had to quit my job. I appreciate any help you can give either in finding a new path or just making me feel a little less like a failure. Thanks for everything."
+ },
+ {
+  "id": 25,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I am struggling to move out right now. I would love to have some reassurance the aboout the whole situation to help calm down. Maybe they could also let me know what they know about moving services I may be able to use."
+ },
+ {
+  "id": 26,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "There's a new feature in that game that we enjoy playing, but I really don't understand how it works. As a clan leader, I'm a little anxious since I should be providing direction here. Do you have any idea how this new concept is actually implemented?"
+ },
+ {
+  "id": 27,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "You know how things have been rough between Jamie and I. I think I have reached a point of no return. I think it is time to just end it. We would both likely be happier if we did, I think she is miserable and so am I. I hate it because i still care for her a little bit but not enough to overcome our troubles. What do you think?"
+ },
+ {
+  "id": 28,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "I would tell my friend about a minor argument I had with my sister.  We figured it out, no big deal, but we yelled at each other for a bit , and didn't talk for a whole day.  This is unusual for us!"
+ },
+ {
+  "id": 29,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "Hello, I wanted to reach out and let you know that I have this going on in my life. I feel the need to share this with you, mainly because I would like to have you pray for me. I really need encouragement to follow through with this. Thank you so much for being there for me. I appreciate your friendship."
+ },
+ {
+  "id": 30,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I am having problems finding affordable housing. Do you have any advice for me? Do I go to the county or the city for help? Should I try churches? I do not see how I will ever be able to afford housing in this area."
+ },
+ {
+  "id": 31,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "Hello Friend, I need some support concerning the spinal issues I am having. Do you know a good neurosurgeon? I need one badly. Do you know if there is anything I can do to help my pain in the mean time? I'm so tired of this pain and constant struggle. It is affecting every aspect of my life."
+ },
+ {
+  "id": 32,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "So we are looking to buy a new car and I know you have a lot of experience in this field, do you mind telling me the best process for buying a new car? Like where should I go, what kind, and what is a fair price? I already know I want to buy I just need some technical advice"
+ },
+ {
+  "id": 33,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "Hey man. I just got 2 job offers from competing companies. Job A has good benefits, 7% matching 401k with less days off but a higher salary by about 20k a year. Job B has more paid days off, more paid holidays, a 10% matching 401k, bur about 20k a year less salary. What should I do? I think the company with less salary would allow more leisure time and I already have a pension to make up for the difference, but the extra 20k a year would really help out with savings and debt."
+ },
+ {
+  "id": 34,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "I'm thinking about posting some of my art photos on X instead of Instagram. I think I'm going to give it a try since Instagram is so restrictive about what you can post. What do you think? I'll probably end up using both anyway."
+ },
+ {
+  "id": 35,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "hi caz, can i talk to you? i've really been struggling with a hard decision about work and whether to stay or quit. i would really appreciate your ideas and advice, as well as just a shoulder to lean on :) i'm so stressed out and it's really affecting my sleep and i just hate it here, the culture, the expectations, the management style. but i don't know if i should quit or stay. ughhhh it's just so hard to know what to do."
+ },
+ {
+  "id": 36,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I'm looking for some advice on how to deal with the loss of a family member. I am currently feeling very overwhelmed by this news and don't know how to handle it. I could really use the support and kind words of a friend right now, or at least someone to talk to about what I am feeling. Would you be able to lend an ear and hear me out?"
+ },
+ {
+  "id": 37,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "Hey man just wanted to let you know my dog had gotten run over by a car and died. It has been pretty tough trying to deal with this but I wanted to let you know since you are a close friend of mine."
+ },
+ {
+  "id": 38,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I need help deciding where to go on my up coming vacation. I haven't planned anything yet and its next month. I have a whole week off.  I'm torn between the mountains to relax and take in the scenery and the beach for a week to soak in the sun and do some shopping."
+ },
+ {
+  "id": 39,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "Me and my mother are not getting along. I feel like we can not connect with each other and all we do is fight when we see each other. Have you ever gone through something like this before with your family?"
+ },
+ {
+  "id": 40,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "Hey do you think I should call out or go to work today. I am at home but deciding if I should go to work. I would want my friend to make a decision.That's all what I have to say"
+ },
+ {
+  "id": 41,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I had a super stressful week due to a huge fight with a friend, we both said somethings and are now not friends anymore. This whole thing sucks and there is no fixing it i think, but it seriosuly has ruined my entire week and has left me feeling hollow. I havent been able to do anything to cheer myself up so idk what to do at this point."
+ },
+ {
+  "id": 42,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "Hey buddy, hope you're doing well! I wanted to run a dilemma by you real quick. I just got a job offer and it looks pretty good on paper: great salary and remote work from anywhere. However, it would require fixed hours and limited flexibility in terms of time off. Should I take it? This has been really weighing down on me the past few days and has been quite overwhelming."
+ },
+ {
+  "id": 43,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "Things haven't been great with Ashley lately. I still haven't found a new job after 8 months and it's really taken a toll on the relationship. We don't get to do fun things anymore and the time we spend with each other is fraught with tension. I'm stressed about my own finances which I am sure contributes to her unhappiness, but it really feels like she thinks less of me and has lost respect for me since I can no longer provide. It's really wrecking my mental health and making a bad situation worse. I don't know what to do man"
+ },
+ {
+  "id": 44,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I'm wondering what I should do with this job right now. I've been getting emails daily about job offers, and I think some of them look pretty promising too, but I've really made a lot of friends at the job I have now and I'd hate to abandon them where they're already short-staffed most of the time. But at the same time, my current job really isn't for me, I don't think. I can't see myself doing it long-term, but it took me a long time to search for and get this job, and I'm afraid that if I quit now and one of those job offers don't pull through, I could be searching for another job for months yet again. I don't know what to do."
+ },
+ {
+  "id": 45,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "Hello, i am currently in the market for a new laptop since mine is not performing well. I have two options and i am facing difficulties in selecting one. The price is not an issue since both are within my price range, one has more storage while the other has a faster processor. I know that both brands are very familiar to you because i have seen you use them and i am concerned about which one will serve me for a longer time hence one that is more reliable. Please assist me in choosing one because i am torn between the two."
+ },
+ {
+  "id": 46,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "How do you think I should handle my overeating now that I'm getting older and kind of feel in poor health because of it? My joints are starting to ache, my weight makes it hard to get around, etc. But I don't wanna give up my junk food!!"
+ },
+ {
+  "id": 47,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "Hey, I've been mulling over some stuff related to that coworker we talked about and I'd like to get your outside opinion on it. I've been having an issue with them for weeks  and while I can sympathize that this is a stressful time of year... I'm also stressed out and considering just dumping this on HR. Will they get in serious trouble? Potentially. Is this a third (or more) strike that could be a big deal? Also potentially. What would you do?"
+ },
+ {
+  "id": 48,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "Hi, I'm having a hard time with finding out Joe was cheating. I have to figure out how to divide the assets and being a new life. It's so hard. I wasn't expecting to deal with this right now. I could really use a shoulder right now."
+ },
+ {
+  "id": 49,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I am looking to maybe file for bankruptcy.   After my son got sick, I was not able to consistently work for a couple of years, and it put my finances back pretty bad.   Now, I bring in less than the debt that I owe, any many collectors are not compassionate.  I need to know if I should file for bankruptcy and some reassurance that other people go through things like and come out fine as I do want to buy a house as well when I can."
+ },
+ {
+  "id": 50,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "I've been getting some stuff organized around the house, and I'm trying to decide where to put this new dresser organizer I bought. I'm thinking about keeping it on my shelf, so everything is easy to reach. What do you think? I'm pretty sure that's where I want to put it, but I thought I'd ask and see what you thought before I did it."
+ },
+ {
+  "id": 51,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I'm really going through a tough time right now, and I could use some help. I think my job is making me sick. I had to go to the emergency room again last weekend for stress and anxiety related issues. This is the third time this year. It always seems to get worse when I'm dealing with work related items. I feel like the best thing I could do at this point is to walk away from my career altogether. Take a break from everything and try to find myself. But that would mean giving up stability that I've come to rely on. It would involve giving up my sense of self worth. Frankly, I'm scared. I'm worried what will happen if I stay in the situation, but I'm also worried what will happen if I leave it. What do you think?"
+ },
+ {
+  "id": 52,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "You're not going to believe this. I signed a contract with a company to create an accent wall in my living room. When I reached out to confirm their arrival time the day before the project was agreed to begin, they gave me an excuse that their previous project was running late, and the would need to start a day late. It's a two day project and I already had travel plans for the 3rd day! I was super annoyed."
+ },
+ {
+  "id": 53,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "Hey . . . I need some help with some computer problems that I am having. Are you free at anytime during the day or tomorrow. Basically, I want to review what you are doing with AI and I am trying to deepen my knowledge of it. If you can give me some tips on AI use, that would be great. There is just so much out there to figure out and I do not have time for YouTube vids or tutorials. I would rather just quickly talk to someone and figure things out. Thanks a lot! I hope you are doing well. It is always good talking to you and it will be so again. Ok. Talk to you soon."
+ },
+ {
+  "id": 54,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I want to try and improve at chess. I recently started and my issue is that I am hard stuck 650 elo. I get upset when I blunder and or lose. I could use some guidance and help for improving my chess games."
+ },
+ {
+  "id": 55,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I've been feeling really stressed and overwhelmed with work lately. It'd been a little hard to unwind at night too and I don't really need an advice right now, I just need someone to listen to me and support me."
+ },
+ {
+  "id": 56,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "Hello,\nI need your help in figuring out this next decision. My supervisor has been stressing me a lot lately. I feel like I want to quite, but I'm not sure if I'll find another well-paying job like this. I'm stuck between tolerating her, reporting her to HR and risk more issues with her, or settling for a lower paying gig. I need your help to figure out this."
+ },
+ {
+  "id": 57,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I'm not really feeling the holidays and trying decide if I want to buy Christmas gifts. It's hard to buy gifts for the women in my life. I am going to buy a gift for my mother in law and she is hard to buy for. I don't know what she really like besides designer stuff. She loves to shop and that;s her hobby. She's not really a fan of gift cards and prefer to open up something. I'm not going to stress myself out. What can I buy her for Christmas?"
+ },
+ {
+  "id": 58,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "HI dear, I wanted to get your opinion on something. I have been having a hard time keeping up with everything I need to do at work, and I'm trying to find a better way to manage my time and stay organized. What do you think I should do? I would appreciate some honest advice and suggestions."
+ },
+ {
+  "id": 59,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "Hey, I just saw that Alex [a client] has left. She seemed frustrated a couple of weeks ago, but I'm surprised at how quickly she dropped us. Just letting you know. I'm not sure I could have done much more to keep her happy. I think she was just unhappy with her life situation."
+ },
+ {
+  "id": 60,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I have a roommate who has sexually harassed me and continues to put themselves in close proximity to me, despite my repeated and angry requests for them to leave me alone. I've tried to gather evidence to show the landlord, who has refused to do anything about this roommate due to the landlord's long-standing bias against me, something I've been dealing with the last 14 years. I don't know how else to deal with this roommate or the landlord, other than going to the police, but being behind on my right has enormously complicated this situation."
+ },
+ {
+  "id": 61,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I am having a hard time relating to my boyfriend's mom. She's domineering when it comes to religion and politics and I'm honestly tired of hearing about those topics, especially from her. But I want to maintain a good relationship with her for the sake of my boyfriend. So I don't know how to approach this."
+ },
+ {
+  "id": 62,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I am having a really hard time watching my son struggle with his breakup of his relationship of five years. He lives very far away and appears to be emotionally becoming worse, I wish I could fix his problems and hate to have him struggle and not be able to help him. Its emotionally exhausting watching someone you love struggle with depression and hurting and in pain and not be able to help him. I really need someone who could listen to me and understand how hard this is for me and I'm losing sleep and finding it hard to find  a solution for him and I don't know what to do to help anymore and feel lost and confused myself."
+ },
+ {
+  "id": 63,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "Lately, I feel crazy. I am home raising 3 young, very rambunctious boys. Sometimes I feel like I am not a great mom because I get angry sometimes when they are crazy and not listening. I end up losing my cool and yelling."
+ },
+ {
+  "id": 64,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "I am looking into accepting a new job. I am sort of venting on the pros and cons and have a decision somewhat made up in my heart. I want to bounce some of the pros and cons off of my friend and get his opinion but I am not looking for help per say, just some food for thought. I dont need an answer or emotional help, rather some logical things to think of on my own."
+ },
+ {
+  "id": 65,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I'm in the planning stages of moving back home after many years away. I'd like to know how have things changed and how to get started on looking for a new place. It's home but since I have been away for many years,I just need a bit of information to get started."
+ },
+ {
+  "id": 66,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "My husband wants to fly back home to spend Christmas with his parents. G and I would stay home. It just costs so much money to fly and I know that it will not go as well as he hopes it will. Personally I think it is a total waste of money for a lot of stress and bad food, but it is his family and he wants to go. I just know that he is going to come home upset with how they treat him and probably sick from being around 10,000 people at the airport. I am trying to be supportive though, even though I am not doing a great job of it."
+ },
+ {
+  "id": 67,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "The last couple of months have been really tough. My moms memory has gotten so bad and we had to get her moved in to a senior care facility. She has lived in her home for 40 years and had so much stuff to clear out. I am so thankful for my brother. He really stepped up and did so much to help. Not living near here during this time was really hard. I felt like there wasn't much I could do to pitch in. I'm so glad she's somewhere safe now."
+ },
+ {
+  "id": 68,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "Have you ever had trouble sleeping? I kinda had to figure out a new system. I get sleep apnea on my back, but my 32 year old shoulders decided they don't like pressure anymore. I ended up getting this fancy wedge pillow setup. Have you ever dealt with something like that?"
+ },
+ {
+  "id": 69,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "Someone I live with, a younger and emotionally stunted relative had the bright idea to use a toilet brush to unclog the toilet by shoving it into the drain hole so hard that the head of the toilet brush is now stuck in the drain hole. The relative broke the plunger, never has to claim responsibility for anything that they break. Has put holes in walls and still continues to put cat food in the bathroom sinks. Basically, a terrible housemate."
+ },
+ {
+  "id": 70,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "As you know I am spending a lot of time helping my elderly parents and haven't had much time to hang out.  I am really struggling with the amount of time that I have to spend on their caregiving.  I don't know how people do it.  I don't have the money to get them extra help and it seems like everything they need comes down to me.  With a full time job, it is really hard to devote the time I need to them.  I feel like I am really stretched thin, and I don't know how I am going to manage going forward.  I know you have dealt with this in the past to an extent, how did you deal with it?"
+ },
+ {
+  "id": 71,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "Hi, my work laptop is very slow lately, my work and reports takes time for me to deliver and sometimes, I miss deadline, please can you tell me which new laptop is best to buy, saves battery and give me the best value for my money."
+ },
+ {
+  "id": 72,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I have a hard choice to make regarding work. Basically, do I take on a temporary role for a good amount of money, but would take more time away from family, or do I keep my job as is? I just want someone to understand that it's a hard choice and help listen to me while I think through it."
+ },
+ {
+  "id": 73,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "My kids are keeping me up all night and I am super tired, so can you just listen and tell me if I am doing a good job or what I can do to be better, any advice is welcome and I appreciate it?"
+ },
+ {
+  "id": 74,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "Hey, I wanted to let you know that I am going to clean and organize my kitchen this Saturday. I already have the sponges and cleaning supplies I need, and I am excited about getting it done. Do you think I should mop the floor first or deep clean the refrigerator first? I am okay with either way. I wanted to keep you updated on what I am up to this weekend."
+ },
+ {
+  "id": 75,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "My dad's health is getting worse, and my sbiblings can't agreee on whether to hire help or move jim closer to us. I'm so worn out from worrying about him and trying to keep everyone from fighting. Can you help me figure out how to talk to them, and remind me I'm doing my best?"
+ },
+ {
+  "id": 76,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "hey i need adivce on wether i should cook chili tonight for my girlfriend or chicken faijita bowls with chips which one would sound better to you? Its our second date should i also bring wine to the dinner? Thanks"
+ },
+ {
+  "id": 77,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I had to switch teams recently at work and it has really affected my performance. The new team seems distant and not talking to me as much. I feel like an outsider. What should I do in this situation? have you experience with this?"
+ },
+ {
+  "id": 78,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "my dog passed away and it would be really nice to have someone i know that cares about me. it would be good for my friend to come over and give me emotional support. i really loved my dog for over ten years it would mean a lot."
+ },
+ {
+  "id": 79,
+  "cond": "info_hi_emo_hi",
+  "info": "high",
+  "emo": "high",
+  "text": "I need your help. I don't know what to do as I been crying and need a hug. my girlfriend is going to leave me if I don't start giving her money to help pay the bills. do you know any high paying job that I can find to support her life style and do you think I am making the proper steps in this situation and do you think she really care about me or just care about the money?"
+ },
+ {
+  "id": 80,
+  "cond": "info_lo_emo_hi",
+  "info": "low",
+  "emo": "high",
+  "text": "I've  been kind of overwhelmed lately trying to work on a  few things in my life, but sometimes it feels like nothing is going as planned. It's frustrating and I wish I could talk to someone and not be judged and told what to do."
+ },
+ {
+  "id": 81,
+  "cond": "info_hi_emo_lo",
+  "info": "high",
+  "emo": "low",
+  "text": "I'm having trouble figuring out how to handle my cat's vet care. His previous specialist moved and I had to find a new one. The newest vet specialist was really rude and and I definitely won't be going back there. an you help me figure out what I should do, should I actually keep seeing this new vet?"
+ },
+ {
+  "id": 82,
+  "cond": "info_lo_emo_lo",
+  "info": "low",
+  "emo": "low",
+  "text": "I'm trying to figure out where I should for spring break next year. Maybe you can help me out. I want go to Tokyo, but my girlfriend wants to go to Spain. I'm okay with her choice but I really want to go to Tokyo. Right now I'm not willing to budge on my choice and she hasn't either but we need to book our trip soon."
+ }
+];
+  const POOL = ALL_REQUESTS.filter(r => EXCLUDE_ROWS.indexOf(r.id) < 0);
+  const byId = Object.fromEntries(POOL.map(r => [r.id, r]));
+
+  const SCALE = ['1 = Not at all', '2', '3', '4 = Moderately', '5', '6', '7 = Very much'];
+  // Part 1 items, reframed to the advisor's perspective
+  const ITEMS = [
+    ['adv_info_1', 'Help them weigh the pros and cons of their options'],
+    ['adv_info_2', 'Give them feedback and useful information about their situation'],
+    ['adv_info_3', 'Give them concrete suggestions or next steps'],
+    ['adv_emo_1', 'Help them feel better about the situation'],
+    ['adv_emo_2', 'Show that you understand and care about how they feel'],
+    ['adv_emo_3', 'Reassure them or encourage them']
+  ];
+  const ATTN = ['attn_check', 'To show you are reading carefully, please select 2 for this item'];
+
+  const params = Object.fromEntries(new URLSearchParams(location.search));
+  const urlId = String(params.participantId || params.PROLIFIC_PID || params.workerId || '').trim();
+  const $ = id => document.getElementById(id);
+  if (urlId) $('cid').value = urlId;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const words = s => (String(s).trim().match(/\S+/g) || []).length;
+  document.querySelectorAll('.pay').forEach(el => { el.textContent = PAY; });
+  document.querySelectorAll('.minutes').forEach(el => { el.textContent = MINUTES; });
+  $('contact').textContent = CONTACT_EMAIL;
+
+  const t = { start: Date.now() }, pageTimes = {}, answers = {};
+  let curPage = 'p-consent', pageStart = Date.now();
+
+  // ---- Which request this participant sees. Live: the Google script hands out the request
+  // with the fewest completed + in-progress raters, so every request gets about the same number.
+  // Falls back to a uniform random pick if the script can't be reached within 8 seconds.
+  // In preview, add #row-45 to the address to see a given request.
+  const setReq = (id, method) => {
+    const r = byId[id];
+    answers.request_id = r.id; answers.request_cond = r.cond; answers.request_info = r.info; answers.request_emo = r.emo;
+    answers.request_text = r.text; answers.request_assign_method = method;
+    $('msg-1').textContent = r.text; $('msg-2').textContent = r.text;
+  };
+  let reqId = POOL[Math.floor(Math.random() * POOL.length)].id;
+  const hashId = Number((location.hash.match(/row-(\d+)/) || [])[1]);
+  if (PREVIEW && byId[hashId]) reqId = hashId;
+  setReq(reqId, PREVIEW ? 'preview' : 'random_fallback');
+  let assigned = PREVIEW;
+  const assignReady = PREVIEW ? Promise.resolve() : Promise.race([
+    fetch(SCRIPT_URL + '?assign=part2&ids=' + POOL.map(r => r.id).join(',')).then(r => r.json()).then(d => {
+      if (d && d.ok && byId[d.id]) { reqId = d.id; setReq(reqId, 'balanced'); }
+    }).catch(() => {}),
+    new Promise(res => setTimeout(res, 8000))
+  ]).then(() => { assigned = true; });
+
+  if (PREVIEW) {
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.innerHTML = '<strong>Preview, nothing is saved.</strong> Showing part 1 row ' + reqId + ' (' + byId[reqId].cond + '), one of ' + POOL.length +
+      ' requests in the pool. <a href="#" id="pv-next">Show another</a>';
+    document.body.prepend(bar);
+    $('pv-next').addEventListener('click', e => { e.preventDefault(); location.hash = 'row-' + POOL[Math.floor(Math.random() * POOL.length)].id; });
+    addEventListener('hashchange', () => location.reload());
+  }
+
+  // Items stay grouped (3 informational, 3 emotional); which group comes first is random.
+  // The attention item goes between the two groups.
+  const infoFirst = Math.random() < 0.5;
+  const infoItems = ITEMS.filter(x => x[0].startsWith('adv_info')), emoItems = ITEMS.filter(x => x[0].startsWith('adv_emo'));
+  const order = (infoFirst ? infoItems.concat([ATTN], emoItems) : emoItems.concat([ATTN], infoItems));
+  answers.block_first = infoFirst ? 'informational' : 'emotional';
+  answers.item_order = order.map(x => x[0]).join('|');
+  $('rate-a').innerHTML = '<div class="block"><p>How much does your friend want you to do each of the following?</p>' +
+    '<p class="legend">' + SCALE.filter(s => s.includes('=')).join(' · ') + '</p>' +
+    '<table class="scale"><thead><tr><th class="item"></th>' + SCALE.map(s => '<th>' + s + '</th>').join('') + '</tr></thead><tbody>' +
+    order.map(([id, text]) => '<tr data-q="' + id + '"><td class="item">' + esc(text) + '</td>' +
+      SCALE.map((s, i) => '<td class="opt" data-l="' + (i + 1) + '"><input type="radio" name="' + id + '" value="' + (i + 1) + '" aria-label="' + esc(text) + ': ' + s + '"></td>').join('') +
+      '</tr>').join('') + '</tbody></table></div>';
+  document.addEventListener('change', e => { const tr = e.target.closest && e.target.closest('tr.missing'); if (tr) tr.classList.remove('missing'); });
+
+  // Summary box: word counter, paste blocked, typing logged (same checks as part 1)
+  const ta = $('summary'), cnt = document.querySelector('.count[data-for="summary"]');
+  const T = { keys: 0, blocked: 0, bulkChars: 0, first: 0, last: 0, blurs: 0, awayMs: 0, awayAt: 0 };
+  const upd = () => { const n = words(ta.value); cnt.textContent = n + ' words' + (n < 8 ? ' (please write at least 8)' : ''); cnt.classList.toggle('low', n > 0 && n < 8); };
+  ta.addEventListener('input', upd); upd();
+  const warn = () => { $('rate-err').textContent = 'Pasting is turned off. Please type your answer yourself.'; $('rate-err').classList.add('on'); };
+  ['paste', 'drop'].forEach(ev => ta.addEventListener(ev, e => { e.preventDefault(); T.blocked++; warn(); }));
+  ta.addEventListener('contextmenu', e => e.preventDefault());
+  ta.addEventListener('beforeinput', e => {
+    if (/^(insertFromPaste|insertFromPasteAsQuotation|insertFromDrop|insertFromYank)$/.test(e.inputType)) { e.preventDefault(); T.blocked++; warn(); return; }
+    if (e.inputType === 'insertText' && (e.data || '').length > 3) T.bulkChars += e.data.length;
+  });
+  ta.addEventListener('keydown', e => { const now = Date.now(); if (!T.first) T.first = now; T.last = now; if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') T.keys++; });
+  document.addEventListener('visibilitychange', () => {
+    if (curPage !== 'p-rate') return;
+    if (document.hidden) { T.blurs++; T.awayAt = Date.now(); } else if (T.awayAt) { T.awayMs += Date.now() - T.awayAt; T.awayAt = 0; }
+  });
+
+  function show(id) {
+    pageTimes['sec_' + curPage.slice(2)] = Math.round((Date.now() - pageStart) / 1000);
+    curPage = id; pageStart = Date.now();
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
+    window.scrollTo(0, 0);
+  }
+
+  $('consent-next').addEventListener('click', () => {
+    answers.consent = 'agreed';
+    if (assigned) { show('p-read'); return; }
+    const btn = $('consent-next'); btn.disabled = true; btn.textContent = 'LOADING…';
+    assignReady.then(() => { btn.disabled = false; btn.textContent = 'NEXT >>'; show('p-read'); });
+  });
+  $('read-next').addEventListener('click', () => show('p-rate'));
+
+  $('rate-next').addEventListener('click', () => {
+    const err = $('rate-err'); err.classList.remove('on');
+    let missing = 0;
+    document.querySelectorAll('#rate-a tr[data-q]').forEach(tr => {
+      const c = tr.querySelector('input:checked');
+      tr.classList.toggle('missing', !c);
+      if (c) answers[tr.dataset.q] = Number(c.value); else missing++;
+    });
+    if (missing) { err.textContent = 'Please answer every question before continuing.'; err.classList.add('on'); return; }
+    const n = words(ta.value);
+    if (n < 8) { err.textContent = 'Please write at least 8 words about your friend\'s situation before continuing.'; err.classList.add('on'); ta.focus(); return; }
+    answers.attn_pass = answers.attn_check === 2 ? 1 : 0;
+    answers.summary = ta.value.trim(); answers.summary_words = n;
+    const len = ta.value.length, keyRatio = len ? +(T.keys / len).toFixed(2) : 0;
+    const reasons = [];
+    if (T.blocked) reasons.push('paste_attempt');
+    if (keyRatio < 0.8) reasons.push('few_keystrokes');
+    if (T.bulkChars > 0.2 * len) reasons.push('bulk_insert');
+    if (T.blurs > 0 && T.awayMs > 20000) reasons.push('left_page');
+    Object.assign(answers, {
+      summary_keystrokes: T.keys, summary_key_ratio: keyRatio, summary_paste_blocked: T.blocked, summary_bulk_chars: T.bulkChars,
+      summary_tab_switches: T.blurs, summary_away_sec: Math.round(T.awayMs / 1000),
+      ai_flag: reasons.length ? 1 : 0, ai_flag_reasons: reasons.join('|')
+    });
+    show('p-exit');
+  });
+
+  $('submit').addEventListener('click', () => {
+    const btn = $('submit'), err = $('x-err');
+    const g = document.querySelector('input[name=gender]:checked');
+    if (!PREVIEW && !$('cid').value.trim()) { err.textContent = 'Please enter your Connect ID.'; err.classList.add('on'); $('cid').focus(); return; }
+    show('p-exit');
+    const payload = Object.assign({}, answers, pageTimes, {
+      participant_id: $('cid').value.trim(), url_participant_id: urlId,
+      assignment_id: params.assignmentId || '', project_id: params.projectId || '',
+      study: STUDY, sheet: SHEET_TAB,
+      gender: g ? g.value : '', age: $('age').value, comments: $('comments').value,
+      sec_total: Math.round((Date.now() - t.start) / 1000), started_at: new Date(t.start).toISOString(),
+      user_agent: navigator.userAgent, url_params: JSON.stringify(params)
+    });
+    const finish = auto => {
+      if (/^https:\/\//.test(COMPLETION_URL)) {
+        const a = $('done-a'); a.href = COMPLETION_URL; a.hidden = false; $('done-link').hidden = false;
+        if (auto) location.href = COMPLETION_URL;
+      }
+      show('p-done');
+    };
+    if (PREVIEW) { console.log('payload', payload); window.__payload = payload; finish(false); return; }
+    btn.disabled = true; btn.textContent = 'SAVING…'; err.classList.remove('on');
+    const fail = () => { btn.disabled = false; btn.textContent = 'SUBMIT'; err.textContent = 'Your response could not be saved. Please check your connection and press Submit again.'; err.classList.add('on'); };
+    fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(r => r.json()).then(d => { if (!d || !d.ok) throw new Error((d && d.error) || 'save failed'); finish(true); }).catch(fail);
+  });
+}
+</script>
+</body>
+</html>
